@@ -1,5 +1,4 @@
 import { Mail, MapPin, Phone } from "lucide-react";
-import Arrow from "../ui/Arrow";
 import EnquiryForm from "./EnquiryForm";
 import type { SiteSettings } from "@/lib/data";
 import { SITE } from "@/config/site";
@@ -21,7 +20,7 @@ export default function ContactSection({ s }: { s: SiteSettings }) {
           </ul>
           <div className="mapc">
             <iframe title={`Map: ${SITE.name}`} src={s.mapEmbedUrl} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0, filter: "grayscale(.25)" }} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
-            <a className="btn gold" href={mapsLink} target="_blank" rel="noopener noreferrer"><Tr k="maps">Open in Google Maps</Tr> <Arrow /></a>
+            <a className="btn gold" href={mapsLink} target="_blank" rel="noopener noreferrer"><Tr k="maps">Open in Google Maps</Tr></a>
           </div>
           {!SITE.mapVerified && <p className="fine" style={{ textAlign: "left", marginTop: 10 }}>Map shows the Kadapra area · exact location shared on enquiry.</p>}
         </div>
