@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope, Noto_Sans_Devanagari, Noto_Sans_Malayalam, Noto_Serif_Devanagari, Noto_Serif_Malayalam } from "next/font/google";
+import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 import { SITE } from "@/config/site";
@@ -8,11 +8,8 @@ import { getSettings } from "@/lib/data";
 
 const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
 const sans = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans", display: "swap" });
-// Hindi & Malayalam fonts — only downloaded by the browser when those scripts are on screen
-const sansDev = Noto_Sans_Devanagari({ subsets: ["devanagari"], weight: ["400", "600", "700"], variable: "--font-sans-dev", display: "swap", preload: false });
-const sansMl = Noto_Sans_Malayalam({ subsets: ["malayalam"], weight: ["400", "600", "700"], variable: "--font-sans-ml", display: "swap", preload: false });
-const serifDev = Noto_Serif_Devanagari({ subsets: ["devanagari"], weight: ["500", "600"], variable: "--font-serif-dev", display: "swap", preload: false });
-const serifMl = Noto_Serif_Malayalam({ subsets: ["malayalam"], weight: ["500", "600"], variable: "--font-serif-ml", display: "swap", preload: false });
+// Hindi & Malayalam fonts are loaded from Google Fonts below; browsers only fetch them (unicode-range) when those scripts appear.
+const INDIC_FONTS = "https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Serif+Devanagari:wght@500;600&family=Noto+Serif+Malayalam:wght@500;600&display=swap";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -52,9 +49,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ...(s.email ? { email: s.email } : {}),
   };
   return (
-    <html lang="en-IN" className={`${serif.variable} ${sans.variable} ${sansDev.variable} ${sansMl.variable} ${serifDev.variable} ${serifMl.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={INDIC_FONTS} />
       </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
