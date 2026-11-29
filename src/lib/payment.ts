@@ -10,6 +10,8 @@ import { getSettings } from "./data";
  * the browser never decides how much is charged.
  */
 export const razorpayReady = () => Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
+/** Demo payments (no money moves) — only while the site is in demo mode and no real payment method is set up. */
+export const demoPayments = (upiId?: string) => process.env.NEXT_PUBLIC_DEMO_MODE === "true" && !razorpayReady() && !upiId;
 
 type EnqLike = { accommodation?: string | null; checkIn?: Date | null; checkOut?: Date | null; amount?: number | null; paidOnline?: number | null };
 
@@ -17,7 +19,7 @@ export async function quoteFor(e: EnqLike) {
   const settings = await getSettings();
   const pay = settings.payment;
   const upi = pay.upiId ? { id: pay.upiId, name: pay.upiName || "SS Residency" } : null;
-  const base = { enabled: pay.enabled !== false, razorpay: razorpayReady(), upi };
+  const base = { enabled: pay.enabled !== false, razorpay: razorpayReady(), upi, demo: demoPayments(pay.upiId) };
   if (!e.checkIn || !e.checkOut || !e.accommodation || e.accommodation === "No preference") return { ...base, priced: false as const, reason: "room" as const };
   const nights = Math.round((+new Date(e.checkOut) - +new Date(e.checkIn)) / 86400_000);
   const room = await AccommodationModel.findOne({ name: e.accommodation }).select("price name").lean();
