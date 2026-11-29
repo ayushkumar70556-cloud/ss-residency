@@ -78,7 +78,7 @@ function Inner() {
                       <div><dt className="text-xs text-charcoal-500">Check-in</dt><dd className="font-medium">{d(e.checkIn)}</dd></div>
                       <div><dt className="text-xs text-charcoal-500">Check-out</dt><dd className="font-medium">{d(e.checkOut)}</dd></div>
                       <div><dt className="text-xs text-charcoal-500">Guests</dt><dd className="font-medium">{e.guests ?? `${e.adults ?? 0} adults, ${e.children ?? 0} children`}</dd></div>
-                      <div><dt className="text-xs text-charcoal-500">Room</dt><dd className="font-medium">{e.accommodation || "Any"}</dd></div>
+                      <div><dt className="text-xs text-charcoal-500">Room</dt><dd className="font-medium">{!e.accommodation || e.accommodation === "No preference" ? "Any room" : e.accommodation}</dd></div>
                     </dl>
                     {e.message && <p className="mt-3 whitespace-pre-line rounded-xl bg-ivory p-3 text-sm">{e.message}</p>}
                     <div className="mt-3 flex flex-wrap gap-3 text-sm">

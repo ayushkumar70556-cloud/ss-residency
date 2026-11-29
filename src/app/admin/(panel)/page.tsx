@@ -31,6 +31,7 @@ const STATUS_UI: Record<string, { text: string; cls: string }> = {
 const dt = (s?: string, y = false) => (s ? new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", ...(y ? { year: "numeric" } : {}) }) : "—");
 const rupee = (n: number) => "₹" + n.toLocaleString("en-IN");
 const short = (n: number) => (n >= 100000 ? `₹${(n / 100000).toFixed(n % 100000 ? 1 : 0)}L` : n >= 1000 ? `₹${Math.round(n / 1000)}K` : `₹${n}`);
+const room = (a?: string) => (!a || a === "No preference" ? "Any room" : a);
 const guestsOf = (b: Booking) => b.guests ?? (b.adults ?? 0) + (b.children ?? 0);
 const initials = (n?: string) => (n || "G").split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 function ago(s: string) {
@@ -272,7 +273,7 @@ export default function Dashboard() {
                 <li key={b._id} className="rounded-xl border border-[#ece3cf] bg-white p-3">
                   <div className="flex items-center gap-3">
                     <span className="grid h-9 w-9 place-items-center rounded-full bg-[#E9D9B4] text-xs font-bold text-[#6b4a12]">{initials(b.fullName)}</span>
-                    <div className="min-w-0 flex-1"><p className="truncate font-semibold">{b.fullName || "Guest"}</p><p className="truncate text-xs text-charcoal-500">{b.accommodation || "Any room"} · {guestsOf(b)} guests</p></div>
+                    <div className="min-w-0 flex-1"><p className="truncate font-semibold">{b.fullName || "Guest"}</p><p className="truncate text-xs text-charcoal-500">{room(b.accommodation)} · {guestsOf(b)} guests</p></div>
                     <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${st.cls}`}>{st.text}</span>
                   </div>
                   <div className="mt-2 flex items-center justify-between text-sm">
@@ -293,7 +294,7 @@ export default function Dashboard() {
                     <tr key={b._id} className="border-b border-[#efe7d5] last:border-0">
                       <td className="px-3 py-2.5 text-charcoal-500">{String(i + 1).padStart(3, "0")}</td>
                       <td className="px-3 py-2.5"><span className="flex items-center gap-2"><span className="grid h-7 w-7 place-items-center rounded-full bg-[#E9D9B4] text-[10px] font-bold text-[#6b4a12]">{initials(b.fullName)}</span><span className="font-medium">{b.fullName || "Guest"}</span></span></td>
-                      <td className="px-3 py-2.5">{b.accommodation || "Any"}</td>
+                      <td className="px-3 py-2.5">{room(b.accommodation)}</td>
                       <td className="px-3 py-2.5">{dt(b.checkIn, true)}</td>
                       <td className="px-3 py-2.5">{dt(b.checkOut, true)}</td>
                       <td className="px-3 py-2.5"><span className="inline-flex items-center gap-1"><Users className="h-3.5 w-3.5" />{guestsOf(b)}</span></td>
@@ -373,7 +374,7 @@ export default function Dashboard() {
               {s.upcoming.map((u) => (
                 <li key={u._id}><Link href={`/admin/enquiries?type=bookings&q=${encodeURIComponent(u.fullName || "")}`} className="flex items-center gap-3 rounded-xl border border-[#ece3cf] bg-white p-2.5 hover:shadow-sm">
                   <span className="rounded-lg bg-[#F1E3C2] px-2.5 py-2 text-center text-xs font-bold leading-tight text-[#6b4a12]">{dt(u.checkIn)}</span>
-                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{u.fullName || "Guest"}</span><span className="block truncate text-xs text-charcoal-500">{u.accommodation || "Any room"} · {guestsOf(u)} guests</span></span>
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{u.fullName || "Guest"}</span><span className="block truncate text-xs text-charcoal-500">{room(u.accommodation)} · {guestsOf(u)} guests</span></span>
                   <ArrowRight className="h-4 w-4 text-[#8a6a2f]" />
                 </Link></li>
               ))}

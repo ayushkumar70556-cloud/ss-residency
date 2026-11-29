@@ -111,7 +111,7 @@ export async function GET(req: Request) {
       const isNew = updated - created < 60_000;
       const who = e.fullName || "a guest";
       if (e.source === "contact-form") return { kind: "message", title: `New message from ${who}`, sub: "Contact page", at: e.createdAt };
-      if (isNew) return { kind: "booking", title: `New booking from ${who}`, sub: e.accommodation || "Any room", at: e.createdAt };
+      if (isNew) return { kind: "booking", title: `New booking from ${who}`, sub: e.accommodation && e.accommodation !== "No preference" ? e.accommodation : "Any room", at: e.createdAt };
       if (e.status === "confirmed" && e.amount) return { kind: "payment", title: `Payment ₹${e.amount.toLocaleString("en-IN")} noted`, sub: who, at: e.updatedAt };
       const word: Record<string, string> = { contacted: "marked as talked to", confirmed: "confirmed", closed: "completed", cancelled: "cancelled", new: "updated" };
       return { kind: e.status, title: `Booking ${word[e.status] || "updated"} — ${who}`, sub: e.accommodation || "", at: e.updatedAt };

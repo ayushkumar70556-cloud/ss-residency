@@ -26,7 +26,7 @@ export default function PaymentsPage() {
             <Card key={p._id} className="!p-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="font-semibold">{p.fullName || "Guest"} <span className="font-normal text-charcoal-500">· {p.accommodation || "Any room"}</span></p>
+                  <p className="font-semibold">{p.fullName || "Guest"} <span className="font-normal text-charcoal-500">· {!p.accommodation || p.accommodation === "No preference" ? "Any room" : p.accommodation}</span></p>
                   <p className="text-xs text-charcoal-500">Stay {d(p.checkIn)} → {d(p.checkOut)}{p.payId ? ` · Razorpay ${p.payId}` : ""}{p.paidAt ? ` · paid ${d(p.paidAt)}` : ""}</p>
                 </div>
                 <div className="flex items-center gap-2">
