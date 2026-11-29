@@ -3,27 +3,44 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "./db";
 import { Admin } from "./models";
 
+const envEmail = () => process.env.ADMIN_EMAIL?.toLowerCase().trim() || "";
+const envPass = () => (process.env.ADMIN_PASSWORD || "").trim();
+
 /**
- * Checks owner/admin credentials. On first run (no admin in the DB yet) the owner account is created
- * from ADMIN_EMAIL / ADMIN_PASSWORD env vars and stored bcrypt-hashed. Returns the admin or null.
+ * Owner login.
+ *  - The password saved in the database (changeable from Admin → Settings) always works.
+ *  - The ADMIN_PASSWORD env var also works as a recovery password: logging in with it creates the
+ *    owner account if missing. Forgot the password? Change ADMIN_PASSWORD in Vercel, redeploy, log in.
  */
 export async function checkAdminCredentials(email: string, password: string) {
   await connectDB();
   const e = email.toLowerCase().trim();
-  if ((await Admin.estimatedDocumentCount()) === 0) {
-    const envEmail = process.env.ADMIN_EMAIL?.toLowerCase().trim();
-    const envPass = process.env.ADMIN_PASSWORD;
-    if (envEmail && envPass && envPass.length >= 10 && e === envEmail && password === envPass) {
-      await Admin.create({ email: envEmail, passwordHash: await bcrypt.hash(envPass, 12), name: "Owner" });
-    }
-  }
+  const pw = password.trim();
   const admin = await Admin.findOne({ email: e });
-  if (!admin) return null;
-  return (await bcrypt.compare(password, admin.passwordHash)) ? admin : null;
+  if (admin && (await bcrypt.compare(pw, admin.passwordHash))) return admin;
+
+  const ee = envEmail(), ep = envPass();
+  if (ee && ep.length >= 8 && e === ee && pw === ep) {
+    if (admin) return admin;
+    return Admin.create({ email: ee, passwordHash: await bcrypt.hash(ep, 12), name: "Owner" });
+  }
+  return null;
 }
 
 export async function isAdminEmail(email: string) {
   await connectDB();
   const e = email.toLowerCase().trim();
-  return Boolean((await Admin.exists({ email: e })) || e === process.env.ADMIN_EMAIL?.toLowerCase().trim());
+  return Boolean((await Admin.exists({ email: e })) || e === envEmail());
+}
+
+/** Non-secret setup diagnostics (no values are exposed). */
+export async function adminStatus() {
+  await connectDB();
+  return {
+    db: true,
+    adminAccountExists: (await Admin.estimatedDocumentCount()) > 0,
+    ownerEmailConfigured: Boolean(envEmail()),
+    ownerEmailIsDefault: envEmail() === "ssresidency001@gmail.com",
+    recoveryPasswordConfigured: envPass().length >= 8,
+  };
 }
