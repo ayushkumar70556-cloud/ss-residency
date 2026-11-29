@@ -72,7 +72,7 @@ export function PopularPackages() {
               {p.image ? (
                 <>
                   <Image src={p.image} alt={p.title} fill sizes="(min-width:1000px) 25vw, 78vw" style={{ objectFit: "cover" }} />
-                  <span className="rep" style={{ left: "auto", right: 10, top: 10, bottom: "auto" }}>Representative image</span>
+                  <span className="lk" aria-hidden><Image src="/images/logo-96.webp" alt="" width={40} height={40} /><span><b>SS Residency</b><i>HOLIDAY HOMES</i></span></span>
                 </>
               ) : (
                 <span className="art"><ServiceIcon name={p.icon} /></span>

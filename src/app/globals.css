@@ -575,3 +575,15 @@ footer.v2 .fb2 a:hover,footer.v2 .ql a:hover{color:#DCC59A}
 .svtx li svg{flex:none;color:#1f8a4c;margin-top:3px}
 .svtx .btn{border-radius:999px}
 .pk.baked::after{display:none}.pk.baked{aspect-ratio:1368/1001;transition:transform .5s var(--e),box-shadow .5s}.pk.baked:hover{transform:translateY(-4px)}
+/* make the non-baked package card match the designed photos */
+.pk{container-type:inline-size}
+.pk:not(.baked) .t{left:6.5cqw;right:20cqw;bottom:8cqw}
+.pk:not(.baked) h3{font-size:7.4cqw;line-height:1.05;font-weight:500}
+.pk:not(.baked) small{font-size:4.6cqw;margin-top:2.4cqw;gap:2cqw}
+.pk:not(.baked) small svg{width:4.6cqw;height:4.6cqw}
+.pk:not(.baked) .go{width:10cqw;height:10cqw;right:4.5cqw;bottom:6.5cqw;background:linear-gradient(180deg,#F0C14D,#D9A12A)}
+.pk:not(.baked) .go svg{width:5cqw;height:5cqw}
+.pk .lk{position:absolute;z-index:2;left:5cqw;top:4.5cqw;display:flex;align-items:center;gap:2cqw;color:#fff}
+.pk .lk img{width:7cqw;height:7cqw;border-radius:50%}
+.pk .lk b{display:block;font:600 4.2cqw/1 var(--font-serif),Georgia,serif}
+.pk .lk i{display:block;font-style:normal;font-size:2.2cqw;letter-spacing:.25em;color:#E2C27F;margin-top:.8cqw;font-weight:700}
