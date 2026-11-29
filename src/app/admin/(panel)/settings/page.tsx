@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
 import { Card, ErrorBox, Loading, PageTitle, Toast, api } from "@/components/admin/ui";
+import { ChangePassword } from "@/components/admin/ChangePassword";
 
 type Amen = { key: string; label: string; description: string; icon: string; confirmed: boolean };
 type Offer = { enabled: boolean; text: string; cta: string; link: string };
@@ -73,6 +74,7 @@ export default function SettingsPage() {
             ))}
           </div>
         </Card>
+        <ChangePassword />
       </div>
       <Toast msg={toast.msg} type={toast.type} onClose={() => setToast({ msg: "", type: "ok" })} />
     </>
