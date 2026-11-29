@@ -5,7 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { connectDB } from "@/lib/db";
 import { Enquiry, ENQUIRY_STATUSES } from "@/lib/models";
 
-const patch = z.object({ status: z.enum(ENQUIRY_STATUSES).optional(), notes: z.string().max(2000).optional() });
+const patch = z.object({ status: z.enum(ENQUIRY_STATUSES).optional(), notes: z.string().max(2000).optional(), amount: z.coerce.number().min(0).max(10000000).optional() });
 
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
   const { error } = await requireAdmin();

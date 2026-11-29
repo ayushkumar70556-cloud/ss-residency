@@ -39,6 +39,7 @@ const EnquirySchema = new Schema(
     message: { type: String, maxlength: 2000 },
     status: { type: String, enum: ENQUIRY_STATUSES, default: "new", index: true },
     notes: { type: String, maxlength: 2000, default: "" },
+    amount: { type: Number, min: 0, max: 10000000, default: 0 }, // ₹ actually received (entered by owner)
   },
   { timestamps: true }
 );

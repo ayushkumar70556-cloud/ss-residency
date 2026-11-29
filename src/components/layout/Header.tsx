@@ -73,7 +73,10 @@ export default function Header({ phone, email }: { phone: string; email: string 
           </Link>
         ))}
         <div className="hctrl"><LangSelect /><ThemeToggle /></div>
-        <Link href={loginHref} className="btn ghost" style={{ marginTop: 22, alignSelf: "flex-start" }} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>{isAdmin ? "Owner Dashboard" : user ? "My Bookings" : `${t("login")} →`}</Link>
+        <div style={{ marginTop: 22, display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <Link href={loginHref} className="btn ghost" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>{isAdmin ? "Owner Dashboard" : user ? "My Bookings" : `${t("login")} →`}</Link>
+          {!user && !isAdmin && <Link href="/login?mode=signup" className="btn gold" tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>Sign up</Link>}
+        </div>
         <div className="mmc">{phone} · {email}<br />Kadapra, Thiruvalla, Kerala</div>
       </div>
     </>

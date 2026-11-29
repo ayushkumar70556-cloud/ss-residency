@@ -4,14 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 export function PageTitle({ title, sub, action }: { title: string; sub?: string; action?: React.ReactNode }) {
   return (
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div><h1 className="text-4xl text-forest">{title}</h1>{sub && <p className="mt-1 text-sm text-charcoal-500">{sub}</p>}</div>
+      <div><h1 className="font-sans text-2xl font-bold text-charcoal sm:text-3xl">{title}</h1>{sub && <p className="mt-1 text-sm text-charcoal-500">{sub}</p>}</div>
       {action}
     </div>
   );
 }
 
 export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`border border-charcoal/10 bg-white p-5 md:p-6 ${className}`}>{children}</div>;
+  return <div className={`rounded-2xl border border-charcoal/5 bg-[#FBF8F1] p-5 shadow-sm md:p-6 ${className}`}>{children}</div>;
 }
 
 export function Toast({ msg, type = "ok", onClose }: { msg: string; type?: "ok" | "err"; onClose: () => void }) {

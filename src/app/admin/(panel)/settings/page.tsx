@@ -42,8 +42,8 @@ export default function SettingsPage() {
             ))}
           </div>
         </Card>
-        <Card>
-          <h2 className="mb-4 text-2xl text-forest">Homepage content</h2>
+        <Card className="scroll-mt-28">
+          <h2 id="content" className="mb-4 scroll-mt-28 text-2xl text-forest">Homepage content</h2>
           <div className="space-y-4">
             <div><label className="label">Hero heading</label><input className="field" value={s.content.heroTitle} onChange={(e) => c("heroTitle", e.target.value)} /></div>
             <div><label className="label">Hero subtitle</label><textarea rows={2} className="field py-3" value={s.content.heroSubtitle} onChange={(e) => c("heroSubtitle", e.target.value)} /></div>
@@ -62,7 +62,7 @@ export default function SettingsPage() {
           </div>
         </Card>
         <Card className="xl:col-span-2">
-          <h2 className="mb-1 text-2xl text-forest">Amenities</h2>
+          <h2 id="amenities" className="mb-1 scroll-mt-28 text-2xl text-forest">Amenities</h2>
           <p className="mb-4 text-sm text-charcoal-500">Tick “Confirmed” only for amenities the property actually offers. Unconfirmed amenities are hidden in production.</p>
           <div className="grid gap-3 md:grid-cols-2">
             {s.amenities.map((a, i) => (
