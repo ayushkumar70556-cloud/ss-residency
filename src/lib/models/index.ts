@@ -1,0 +1,113 @@
+import mongoose, { Schema, model, models, type Model } from "mongoose";
+
+/* ---------------- Admin ---------------- */
+const AdminSchema = new Schema(
+  {
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    passwordHash: { type: String, required: true },
+    name: { type: String, default: "Owner" },
+  },
+  { timestamps: true }
+);
+
+/* ---------------- Enquiry ---------------- */
+export const ENQUIRY_STATUSES = ["new", "contacted", "confirmed", "cancelled", "closed"] as const;
+const EnquirySchema = new Schema(
+  {
+    source: { type: String, enum: ["booking-widget", "contact-form", "room-page"], required: true },
+    fullName: { type: String, trim: true, maxlength: 120 },
+    email: { type: String, trim: true, lowercase: true, maxlength: 160 },
+    phone: { type: String, trim: true, maxlength: 30 },
+    checkIn: { type: Date },
+    checkOut: { type: Date },
+    adults: { type: Number, min: 0, max: 50 },
+    children: { type: Number, min: 0, max: 50 },
+    guests: { type: Number, min: 0, max: 100 },
+    accommodation: { type: String, maxlength: 120 },
+    message: { type: String, maxlength: 2000 },
+    status: { type: String, enum: ENQUIRY_STATUSES, default: "new", index: true },
+    notes: { type: String, maxlength: 2000, default: "" },
+  },
+  { timestamps: true }
+);
+
+/* ---------------- Accommodation ---------------- */
+const AccommodationSchema = new Schema(
+  {
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    name: { type: String, required: true, trim: true },
+    shortDescription: { type: String, default: "" },
+    description: { type: String, default: "" },
+    capacity: { type: String, default: "" },
+    amenities: { type: [String], default: [] },
+    price: { type: Number, default: null },
+    images: { type: [{ src: String, alt: String }], default: [] },
+    published: { type: Boolean, default: false },
+    verified: { type: Boolean, default: false },
+    order: { type: Number, default: 0 },
+  },
+  { timestamps: true }
+);
+
+/* ---------------- Gallery ---------------- */
+const GallerySchema = new Schema(
+  {
+    src: { type: String, required: true },
+    publicId: { type: String, default: "" },
+    alt: { type: String, required: true, maxlength: 200 },
+    category: { type: String, enum: ["exterior", "bedrooms", "interiors", "surroundings"], required: true },
+    representative: { type: Boolean, default: false },
+    order: { type: Number, default: 0 },
+  },
+  { timestamps: true }
+);
+
+/* ---------------- Review (genuine only) ---------------- */
+const ReviewSchema = new Schema(
+  {
+    name: { type: String, required: true, maxlength: 80 },
+    text: { type: String, required: true, maxlength: 1200 },
+    rating: { type: Number, min: 1, max: 5, required: true },
+    photo: { type: String, default: "" },
+    source: { type: String, default: "" }, // e.g. "Google review, Mar 2026"
+    published: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
+/* ---------------- Settings (single document) ---------------- */
+const SettingSchema = new Schema(
+  {
+    key: { type: String, default: "site", unique: true },
+    phone: String,
+    whatsapp: String,
+    email: String,
+    addressLine: String,
+    mapEmbedUrl: String,
+    social: { instagram: String, facebook: String, youtube: String },
+    amenities: [{ key: String, label: String, description: String, icon: String, confirmed: Boolean }],
+    offer: { enabled: Boolean, text: String, cta: String, link: String },
+    content: {
+      heroTitle: String,
+      heroSubtitle: String,
+      aboutTitle: String,
+      aboutText: String,
+    },
+  },
+  { timestamps: true }
+);
+
+/* ---------------- Media (image bytes stored in MongoDB — used on Vercel when Cloudinary isn't configured) ---------------- */
+const MediaSchema = new Schema({ data: { type: Buffer, required: true }, type: { type: String, required: true }, size: Number }, { timestamps: true });
+
+function m<T>(name: string, schema: Schema): Model<T> {
+  return (models[name] as Model<T>) || model<T>(name, schema);
+}
+
+export const Admin = m<mongoose.InferSchemaType<typeof AdminSchema>>("Admin", AdminSchema);
+export const Enquiry = m<mongoose.InferSchemaType<typeof EnquirySchema>>("Enquiry", EnquirySchema);
+export const AccommodationModel = m<mongoose.InferSchemaType<typeof AccommodationSchema>>("Accommodation", AccommodationSchema);
+export const GalleryImage = m<mongoose.InferSchemaType<typeof GallerySchema>>("GalleryImage", GallerySchema);
+export const ReviewModel = m<mongoose.InferSchemaType<typeof ReviewSchema>>("Review", ReviewSchema);
+export const Media = m<mongoose.InferSchemaType<typeof MediaSchema>>("Media", MediaSchema);
+export const Setting = m<mongoose.InferSchemaType<typeof SettingSchema>>("Setting", SettingSchema);

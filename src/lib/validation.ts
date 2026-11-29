@@ -1,0 +1,81 @@
+import { z } from "zod";
+
+const today = () => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+
+const dateStr = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date")
+  .transform((s) => new Date(s + "T00:00:00"));
+
+const stayDates = <T extends z.ZodRawShape>(shape: T) =>
+  z
+    .object({ checkIn: dateStr, checkOut: dateStr, ...shape })
+    .refine((d) => d.checkIn >= today(), { message: "Check-in cannot be in the past", path: ["checkIn"] })
+    .refine((d) => d.checkOut > d.checkIn, { message: "Check-out must be after check-in", path: ["checkOut"] });
+
+const phone = z.string().trim().regex(/^[+\d][\d\s-]{7,18}$/, "Enter a valid phone number");
+
+export const bookingSchema = stayDates({
+  source: z.literal("booking-widget"),
+  adults: z.coerce.number().int().min(1).max(20),
+  children: z.coerce.number().int().min(0).max(20),
+  accommodation: z.string().max(120).optional().default("No preference"),
+});
+
+export const contactSchema = stayDates({
+  source: z.enum(["contact-form", "room-page"]),
+  fullName: z.string().trim().min(2, "Please enter your name").max(120),
+  email: z.string().trim().email("Enter a valid email"),
+  phone,
+  guests: z.coerce.number().int().min(1).max(50),
+  accommodation: z.string().max(120).optional(),
+  message: z.string().trim().max(2000).optional().default(""),
+});
+
+export const enquirySchema = z.union([bookingSchema, contactSchema]);
+
+export const loginSchema = z.object({ email: z.string().email(), password: z.string().min(8).max(200) });
+
+export const accommodationSchema = z.object({
+  slug: z.string().trim().toLowerCase().regex(/^[a-z0-9-]+$/, "Use lowercase letters, numbers and dashes"),
+  name: z.string().trim().min(2).max(120),
+  shortDescription: z.string().max(300).default(""),
+  description: z.string().max(4000).default(""),
+  capacity: z.string().max(80).default(""),
+  amenities: z.array(z.string()).default([]),
+  price: z.number().positive().nullable().default(null),
+  images: z.array(z.object({ src: z.string().min(1), alt: z.string().min(1).max(200) })).default([]),
+  published: z.boolean().default(false),
+  verified: z.boolean().default(false),
+  order: z.number().int().default(0),
+});
+
+export const reviewSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  text: z.string().trim().min(10).max(1200),
+  rating: z.number().int().min(1).max(5),
+  photo: z.string().max(500).optional().default(""),
+  source: z.string().max(120).optional().default(""),
+  published: z.boolean().default(false),
+});
+
+export const settingsSchema = z.object({
+  phone: z.string().max(30).optional(),
+  whatsapp: z.string().regex(/^\d{8,15}$/, "Digits only, with country code").optional(),
+  email: z.string().email().optional(),
+  addressLine: z.string().max(200).optional(),
+  mapEmbedUrl: z.string().url().refine((u) => u.startsWith("https://www.google.com/maps"), "Must be a Google Maps embed URL").optional(),
+  social: z.object({ instagram: z.string().optional(), facebook: z.string().optional(), youtube: z.string().optional() }).optional(),
+  amenities: z
+    .array(z.object({ key: z.string(), label: z.string(), description: z.string(), icon: z.string(), confirmed: z.boolean() }))
+    .optional(),
+  offer: z.object({ enabled: z.boolean(), text: z.string().max(200), cta: z.string().max(40), link: z.string().max(200) }).optional(),
+  content: z
+    .object({ heroTitle: z.string().max(140), heroSubtitle: z.string().max(300), aboutTitle: z.string().max(140), aboutText: z.string().max(3000) })
+    .partial()
+    .optional(),
+});
