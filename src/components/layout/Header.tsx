@@ -7,6 +7,7 @@ import Logo from "../ui/Logo";
 import Arrow from "../ui/Arrow";
 import ThemeToggle from "./ThemeToggle";
 import { LangSelect, useLang } from "../i18n/LangProvider";
+import { useAccount } from "../account/AccountProvider";
 import { NAV_LINKS } from "@/config/site";
 
 const NAV_KEY: Record<string, string> = { "/": "home", "/about": "about", "/accommodation": "stays", "/gallery": "gallery", "/explore-kerala": "explore", "/contact": "contact" };
@@ -17,12 +18,9 @@ export default function Header({ phone, email }: { phone: string; email: string 
   const { t } = useLang();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const [loggedIn, setLoggedIn] = useState(false);
-  useEffect(() => {
-    fetch("/api/auth/me", { cache: "no-store" }).then((r) => r.json()).then((d) => setLoggedIn(Boolean(d.loggedIn))).catch(() => {});
-  }, [pathname]);
-  const loginHref = loggedIn ? "/admin" : "/admin/login";
-  const loginLabel = loggedIn ? "Dashboard" : t("login");
+  const { user, isAdmin } = useAccount();
+  const loginHref = isAdmin ? "/admin" : user ? "/account" : `/login?next=${encodeURIComponent(pathname || "/")}`;
+  const loginLabel = isAdmin ? "Dashboard" : user ? user.name.split(" ")[0] : t("login");
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 30);
@@ -75,7 +73,7 @@ export default function Header({ phone, email }: { phone: string; email: string 
           </Link>
         ))}
         <div className="hctrl"><LangSelect /><ThemeToggle /></div>
-        <Link href={loginHref} className="btn ghost" style={{ marginTop: 22, alignSelf: "flex-start" }} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>{loggedIn ? "Owner Dashboard" : `${t("login")} →`}</Link>
+        <Link href={loginHref} className="btn ghost" style={{ marginTop: 22, alignSelf: "flex-start" }} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>{isAdmin ? "Owner Dashboard" : user ? "My Bookings" : `${t("login")} →`}</Link>
         <div className="mmc">{phone} · {email}<br />Kadapra, Thiruvalla, Kerala</div>
       </div>
     </>

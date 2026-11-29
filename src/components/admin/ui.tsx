@@ -30,7 +30,7 @@ export function useAdminList<T>(url: string) {
     setLoading(true);
     try {
       const res = await fetch(url, { cache: "no-store" });
-      if (res.status === 401) { window.location.href = "/admin/login"; return; }
+      if (res.status === 401) { window.location.href = "/login?next=/admin"; return; }
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to load");
       setItems(data.items);

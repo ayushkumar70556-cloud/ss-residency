@@ -19,8 +19,8 @@ export default function AdminShell({ children, email, dbReady }: { children: Rea
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    router.replace("/admin/login");
+    await fetch("/api/account/logout", { method: "POST" });
+    router.replace("/login");
     router.refresh();
   };
   const nav = (

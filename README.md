@@ -19,6 +19,11 @@ Designed & Developed by **Ayush Kumar**.
 - **Owner WhatsApp alert** on every new enquiry — WhatsApp Cloud API, CallMeBot or any webhook (`src/lib/notify.ts`, see `.env.example`)
 - **SEO landing pages** at `/stay/<slug>` (homestay in Thiruvalla, holiday homes in Kadapra, family stay, guest accommodation) with FAQ + breadcrumb structured data, listed in the sitemap & footer — edit in `src/config/landing.ts`
 
+**Accounts & login (one login for everyone):** the **Login** button in the header opens `/login`.
+- **Guests** sign up with name, email (Gmail or any), phone and password. **Booking requires login** — if a guest fills the booking form first, their dates are saved, they log in, and come straight back to finish. Guests see their enquiries and status at **/account (My Bookings)**.
+- **Owner** logs in on the same page with the owner email + password and is taken to **/admin**. The first owner login creates the account from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (stored bcrypt-hashed).
+- Separate, httpOnly session cookies for guests (`ssr_user`, 30 days) and owner (`ssr_admin`, 8 h); guest tokens can never open the admin.
+
 **Owner dashboard (`/admin`):** secure login, enquiry inbox with status + notes, enquiry statistics (30-day chart), accommodation CRUD (prices, capacity, amenities, photo upload, publish/verify flags), gallery upload/delete, verified review management, contact details / map / social / amenities / homepage text.
 
 **SEO:** per-page titles & descriptions, Open Graph, `sitemap.xml`, `robots.txt`, `manifest`, LodgingBusiness JSON-LD (only verified fields), semantic HTML, alt text, AVIF/WebP via `next/image`, lazy loading, `next/font`.

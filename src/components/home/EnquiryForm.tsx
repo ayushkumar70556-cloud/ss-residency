@@ -5,6 +5,9 @@ import Arrow from "../ui/Arrow";
 import { Tick } from "./BookingWidget";
 import { buildWhatsAppUrl, todayISO, addDaysISO } from "@/lib/whatsapp";
 import { useLang } from "../i18n/LangProvider";
+import { useRouter, usePathname } from "next/navigation";
+import { Lock } from "lucide-react";
+import { useAccount, saveDraft, takeDraft } from "../account/AccountProvider";
 
 type Props = { whatsapp: string; source?: "contact-form" | "room-page"; accommodation?: string; compact?: boolean };
 const empty = { fullName: "", email: "", phone: "", checkIn: "", checkOut: "", guests: 2, message: "", company: "" };
@@ -13,6 +16,10 @@ type K = keyof typeof empty;
 /** Contact / room enquiry form: client validation → POST /api/enquiries → WhatsApp hand-off. */
 export default function EnquiryForm({ whatsapp, source = "contact-form", accommodation, compact }: Props) {
   const { t } = useLang();
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, ready } = useAccount();
+  const draftKey = `ssr_enquiry_${source}`;
   const [today, setToday] = useState("");
   const [f, setF] = useState(empty);
   const [errors, setErrors] = useState<Partial<Record<K, string>>>({});
@@ -20,7 +27,20 @@ export default function EnquiryForm({ whatsapp, source = "contact-form", accommo
   const [msg, setMsg] = useState("");
   const [wa, setWa] = useState("");
   const [name, setName] = useState("");
-  useEffect(() => setToday(todayISO()), []);
+  useEffect(() => {
+    setToday(todayISO());
+    const draft = takeDraft<typeof empty>(draftKey);
+    if (draft) setF((p) => ({ ...p, ...draft }));
+  }, [draftKey]);
+  // Pre-fill contact details from the guest's account
+  useEffect(() => {
+    if (user) setF((p) => ({ ...p, fullName: p.fullName || user.name, email: p.email || user.email, phone: p.phone || user.phone }));
+  }, [user]);
+  const goLogin = () => {
+    saveDraft(f, draftKey);
+    const anchor = source === "room-page" ? "#enquire" : "#contact";
+    router.push(`/login?reason=booking&next=${encodeURIComponent((pathname || "/") + anchor)}`);
+  };
 
   const set = (k: K, v: string | number) => {
     setF((p) => {
@@ -48,6 +68,7 @@ export default function EnquiryForm({ whatsapp, source = "contact-form", accommo
   const submit = async (ev: React.FormEvent) => {
     ev.preventDefault();
     if (!validate()) return;
+    if (!user) { goLogin(); return; }
     setState("loading");
     const payload = { ...f, source, accommodation };
     setWa(buildWhatsAppUrl(whatsapp, payload));
@@ -55,6 +76,7 @@ export default function EnquiryForm({ whatsapp, source = "contact-form", accommo
     try {
       const res = await fetch("/api/enquiries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       const data = await res.json();
+      if (res.status === 401 && data.loginRequired) { setState("idle"); goLogin(); return; }
       if (!res.ok) {
         if (data.issues) setErrors(Object.fromEntries(Object.entries(data.issues).map(([k, v]) => [k, (v as string[])[0]])));
         throw new Error(data.error || "Something went wrong");
@@ -107,7 +129,9 @@ export default function EnquiryForm({ whatsapp, source = "contact-form", accommo
       )}
       <div className={full}>
         <button className="btn dark mag" type="submit" disabled={state === "loading"} style={{ width: "100%" }}>{state === "loading" ? "Sending…" : <>{t("sendEnq")} <Arrow /></>}</button>
-        <p style={{ fontSize: 12.5, color: "var(--mu)", margin: "10px 0 0", textAlign: "center" }}>We reply personally · Your details are only used to respond to your enquiry</p>
+        <p style={{ fontSize: 12.5, color: "var(--mu)", margin: "10px 0 0", textAlign: "center", display: "flex", gap: 6, justifyContent: "center", alignItems: "center", flexWrap: "wrap" }}>
+          {ready && !user ? <><Lock size={13} /> Login required to send a booking enquiry — you&apos;ll come right back here.</> : "We reply personally · Your details are only used to respond to your enquiry"}
+        </p>
       </div>
     </form>
   );

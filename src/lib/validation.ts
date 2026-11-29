@@ -38,6 +38,14 @@ export const contactSchema = stayDates({
 
 export const enquirySchema = z.union([bookingSchema, contactSchema]);
 
+export const signupSchema = z.object({
+  name: z.string().trim().min(2, "Please enter your full name").max(120),
+  email: z.string().trim().toLowerCase().email("Enter a valid email"),
+  phone,
+  password: z.string().min(8, "Password must be at least 8 characters").max(200),
+});
+export const guestLoginSchema = z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(1).max(200) });
+
 export const loginSchema = z.object({ email: z.string().email(), password: z.string().min(8).max(200) });
 
 export const accommodationSchema = z.object({

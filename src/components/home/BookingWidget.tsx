@@ -4,6 +4,10 @@ import { BedDouble, CalendarDays, User, Users } from "lucide-react";
 import Arrow from "../ui/Arrow";
 import { buildWhatsAppUrl, todayISO, addDaysISO, nightsBetween } from "@/lib/whatsapp";
 import { useLang } from "../i18n/LangProvider";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { Lock } from "lucide-react";
+import { useAccount, saveDraft, takeDraft } from "../account/AccountProvider";
 
 type Props = { whatsapp: string; rooms: string[] };
 type F = { checkIn: string; checkOut: string; adults: number; children: number; accommodation: string };
@@ -16,12 +20,24 @@ export const Tick = () => (
 /** Floating booking enquiry card. Saves to the enquiry API (if configured) and prepares a WhatsApp message. */
 export default function BookingWidget({ whatsapp, rooms }: Props) {
   const { t } = useLang();
+  const router = useRouter();
+  const { user, ready } = useAccount();
+  const [apiError, setApiError] = useState("");
   const [today, setToday] = useState("");
   const [f, setF] = useState<F>({ checkIn: "", checkOut: "", adults: 2, children: 0, accommodation: "No preference" });
   const [err, setErr] = useState<{ checkIn?: string; checkOut?: string }>({});
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
 
-  useEffect(() => setToday(todayISO()), []);
+  useEffect(() => {
+    setToday(todayISO());
+    // Coming back from the login page: restore the booking they had filled in
+    const draft = takeDraft<F>();
+    if (draft) setF((p) => ({ ...p, ...draft }));
+  }, []);
+  const goLogin = () => {
+    saveDraft(f);
+    router.push(`/login?reason=booking&next=${encodeURIComponent("/#booking")}`);
+  };
   // "Enquire for Rates" buttons elsewhere on the page preselect a room.
   useEffect(() => {
     const on = (e: Event) => { setF((p) => ({ ...p, accommodation: (e as CustomEvent<string>).detail })); setState("idle"); };
@@ -47,10 +63,20 @@ export default function BookingWidget({ whatsapp, rooms }: Props) {
     else if (f.checkIn && f.checkOut <= f.checkIn) e.checkOut = "Check-out must be after check-in";
     setErr(e);
     if (Object.keys(e).length) return;
+    // Booking requires an account
+    if (!user) { goLogin(); return; }
     setState("loading");
+    setApiError("");
     try {
-      await fetch("/api/enquiries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: "booking-widget", ...f }) });
-    } catch { /* WhatsApp still works if the backend is unreachable */ }
+      const res = await fetch("/api/enquiries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: "booking-widget", ...f }) });
+      const d = await res.json().catch(() => ({}));
+      if (res.status === 401 && d.loginRequired) { setState("idle"); goLogin(); return; }
+      if (!res.ok) throw new Error(d.error || "Could not send your enquiry");
+    } catch (e) {
+      setApiError((e as Error).message);
+      setState("idle");
+      return;
+    }
     setState("done");
   };
 
@@ -67,11 +93,12 @@ export default function BookingWidget({ whatsapp, rooms }: Props) {
               <p style={{ margin: "4px 0 0", color: "var(--mu)", fontSize: 14.5 }}>
                 {fmt(f.checkIn)} → {fmt(f.checkOut)} · {n} night{n > 1 ? "s" : ""} · {f.adults} adult{f.adults > 1 ? "s" : ""}
                 {f.children ? `, ${f.children} child${f.children > 1 ? "ren" : ""}` : ""} · {f.accommodation}
-                <br />Send it on WhatsApp and our hosts will reply with availability and rates. This is an enquiry, not a confirmed reservation.
+                <br />Saved to your account{user ? `, ${user.name.split(" ")[0]}` : ""}. Our hosts will reply with availability and rates — for a faster reply, also send it on WhatsApp. This is an enquiry, not a confirmed reservation.
               </p>
             </div>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               <a className="btn gold" href={buildWhatsAppUrl(whatsapp, f)} target="_blank" rel="noopener noreferrer">Send on WhatsApp <Arrow /></a>
+              <Link className="btn line" href="/account">My Bookings</Link>
               <button type="button" className="btn line" onClick={() => setState("idle")}>Edit</button>
             </div>
           </div>
@@ -103,6 +130,10 @@ export default function BookingWidget({ whatsapp, rooms }: Props) {
               </div>
               <button className="btn dark s2 mag" type="submit" disabled={state === "loading"}>{state === "loading" ? "Preparing…" : <>{t("sendBk")} <Arrow /></>}</button>
             </form>
+            <p style={{ margin: "14px 0 0", fontSize: 13, color: "var(--mu)", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+              {ready && !user ? (<><Lock size={14} /> Login required to send a booking — <button type="button" className="ulink" style={{ border: 0, background: "none", cursor: "pointer", fontSize: 13 }} onClick={goLogin}>log in / sign up</button></>) : user ? <>Booking as <b style={{ color: "var(--ink)" }}>{user.name}</b> · {user.phone}</> : null}
+            </p>
+            {apiError && <p role="alert" style={{ margin: "10px 0 0", color: "#a3261c", fontSize: 13.5 }}>{apiError}</p>}
           </>
         )}
       </div>

@@ -7,6 +7,7 @@ import SmoothScroll from "@/components/layout/SmoothScroll";
 import OfferBanner from "@/components/layout/OfferBanner";
 import Pwa from "@/components/layout/Pwa";
 import { LangProvider } from "@/components/i18n/LangProvider";
+import { AccountProvider } from "@/components/account/AccountProvider";
 import { getAccommodations, getSettings } from "@/lib/data";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
@@ -14,6 +15,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   const contact = { phone: s.phone, whatsapp: s.whatsapp, email: s.email, addressLine: s.addressLine, social: s.social };
   return (
     <LangProvider>
+    <AccountProvider>
     <SmoothScroll>
       <noscript><style>{`.rv,.mask,.bk,.fi{opacity:1!important;transform:none!important;clip-path:none!important}.ln>span,.sp>i{transform:none!important;opacity:1!important}`}</style></noscript>
       <Loader />
@@ -26,6 +28,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <FloatingActions phone={s.phone} whatsapp={s.whatsapp} />
       <Pwa />
     </SmoothScroll>
+    </AccountProvider>
     </LangProvider>
   );
 }

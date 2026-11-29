@@ -10,7 +10,7 @@ const getSecret = () => {
 };
 
 export async function createSession(payload: { sub: string; email: string }) {
-  return new SignJWT({ email: payload.email })
+  return new SignJWT({ email: payload.email, typ: "admin" })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)
     .setIssuedAt()
@@ -22,7 +22,8 @@ export async function verifySession(token?: string) {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, getSecret());
-    return payload as { sub: string; email: string };
+    if (payload.typ !== "admin") return null; // guest tokens can never open the admin
+    return payload as unknown as { sub: string; email: string };
   } catch {
     return null;
   }

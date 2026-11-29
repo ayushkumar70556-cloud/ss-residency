@@ -10,11 +10,23 @@ const AdminSchema = new Schema(
   { timestamps: true }
 );
 
+/* ---------------- Guest (website user) ---------------- */
+const UserSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 120 },
+    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    phone: { type: String, required: true, trim: true, maxlength: 30 },
+    passwordHash: { type: String, required: true },
+  },
+  { timestamps: true }
+);
+
 /* ---------------- Enquiry ---------------- */
 export const ENQUIRY_STATUSES = ["new", "contacted", "confirmed", "cancelled", "closed"] as const;
 const EnquirySchema = new Schema(
   {
     source: { type: String, enum: ["booking-widget", "contact-form", "room-page"], required: true },
+    user: { type: Schema.Types.ObjectId, ref: "User", index: true },
     fullName: { type: String, trim: true, maxlength: 120 },
     email: { type: String, trim: true, lowercase: true, maxlength: 160 },
     phone: { type: String, trim: true, maxlength: 30 },
@@ -105,6 +117,7 @@ function m<T>(name: string, schema: Schema): Model<T> {
 }
 
 export const Admin = m<mongoose.InferSchemaType<typeof AdminSchema>>("Admin", AdminSchema);
+export const User = m<mongoose.InferSchemaType<typeof UserSchema>>("User", UserSchema);
 export const Enquiry = m<mongoose.InferSchemaType<typeof EnquirySchema>>("Enquiry", EnquirySchema);
 export const AccommodationModel = m<mongoose.InferSchemaType<typeof AccommodationSchema>>("Accommodation", AccommodationSchema);
 export const GalleryImage = m<mongoose.InferSchemaType<typeof GallerySchema>>("GalleryImage", GallerySchema);

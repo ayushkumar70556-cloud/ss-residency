@@ -44,7 +44,7 @@ export default function Footer({ contact, rooms }: { contact: Contact; rooms: { 
         <div className="fbt">
           <span>© {new Date().getFullYear()} {SITE.name}. All rights reserved.</span>
           <span><Link href="/privacy-policy"><Tr k="privacy">Privacy Policy</Tr></Link> · <Link href="/terms"><Tr k="terms">Terms &amp; Conditions</Tr></Link> · <Link href="/booking-policy"><Tr k="bookingPolicy">Booking &amp; Cancellation Policy</Tr></Link></span>
-          <span><Link href="/admin/login" rel="nofollow">Owner Login</Link> · Designed &amp; Developed by <b>{SITE.developer}</b></span>
+          <span>Designed &amp; Developed by <b>{SITE.developer}</b></span>
         </div>
       </div>
     </footer>
