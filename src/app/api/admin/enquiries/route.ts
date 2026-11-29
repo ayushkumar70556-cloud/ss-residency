@@ -15,6 +15,7 @@ export async function GET(req: Request) {
   if (status && status !== "all") filter.status = status;
   if (type === "bookings") filter.source = { $ne: "contact-form" };
   if (type === "messages") filter.source = "contact-form";
+  if (sp.get("paid") === "1") filter.amount = { $gt: 0 };
   if (q) {
     const rx = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
     filter.$or = [{ fullName: rx }, { email: rx }, { phone: rx }, { accommodation: rx }];

@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { MessageCircle, Phone, Trash2, Mail, X } from "lucide-react";
 import { Card, ErrorBox, Loading, PageTitle, Toast, api, useAdminList } from "@/components/admin/ui";
 
-type E = { _id: string; source: string; fullName?: string; email?: string; phone?: string; checkIn?: string; checkOut?: string; adults?: number; children?: number; guests?: number; accommodation?: string; message?: string; status: string; notes?: string; amount?: number; createdAt: string };
+type E = { _id: string; source: string; fullName?: string; email?: string; phone?: string; checkIn?: string; checkOut?: string; adults?: number; children?: number; guests?: number; accommodation?: string; message?: string; status: string; notes?: string; amount?: number; paymentStatus?: string; paidOnline?: number; createdAt: string };
 
 /** Simple words for each status (stored value → what the owner sees). */
 const STATUSES: { v: string; label: string; help: string; cls: string }[] = [
@@ -71,6 +71,7 @@ function Inner() {
                     <div className="flex flex-wrap items-center gap-3">
                       <h3 className="font-sans text-xl font-bold text-forest">{e.fullName || "Guest"}</h3>
                       <span className={`rounded-full px-3 py-0.5 text-xs font-semibold ${st.cls}`}>{st.label}</span>
+                      {e.paymentStatus === "paid" && <span className="rounded-full bg-emerald-600 px-3 py-0.5 text-xs font-semibold text-white">Paid online ₹{(e.paidOnline || 0).toLocaleString("en-IN")}</span>}
                       <span className="text-xs text-charcoal-500">{SOURCE[e.source] || e.source} · received {new Date(e.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>
                     </div>
                     <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-2 text-sm sm:grid-cols-4">
@@ -96,7 +97,7 @@ function Inner() {
                     {type === "bookings" && (
                       <label className="text-xs font-semibold text-charcoal-500">Amount received (₹)
                         <input type="number" min={0} inputMode="numeric" className="field mt-1 !min-h-[42px] rounded-xl text-sm" placeholder="e.g. 4500" defaultValue={e.amount || ""} onBlur={(ev) => Number(ev.target.value || 0) !== (e.amount || 0) && update(e._id, { amount: Number(ev.target.value || 0) })} />
-                        <span className="mt-1 block font-normal">Counts in “Earnings” when status is Confirmed or Completed.</span>
+                        <span className="mt-1 block font-normal">Counts in “Earnings” unless the booking is cancelled.</span>
                       </label>
                     )}
                     <label className="text-xs font-semibold text-charcoal-500">My notes (only you see this)

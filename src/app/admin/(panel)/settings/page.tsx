@@ -6,7 +6,8 @@ import { ChangePassword } from "@/components/admin/ChangePassword";
 
 type Amen = { key: string; label: string; description: string; icon: string; confirmed: boolean };
 type Offer = { enabled: boolean; text: string; cta: string; link: string };
-type S = { offer: Offer; phone: string; whatsapp: string; email: string; addressLine: string; mapEmbedUrl: string; social: { instagram?: string; facebook?: string; youtube?: string }; amenities: Amen[]; content: { heroTitle: string; heroSubtitle: string; aboutTitle: string; aboutText: string } };
+type Pay = { enabled: boolean; advancePercent: number; upiId: string; upiName: string };
+type S = { payment: Pay; offer: Offer; phone: string; whatsapp: string; email: string; addressLine: string; mapEmbedUrl: string; social: { instagram?: string; facebook?: string; youtube?: string }; amenities: Amen[]; content: { heroTitle: string; heroSubtitle: string; aboutTitle: string; aboutText: string } };
 
 export default function SettingsPage() {
   const [s, setS] = useState<S | null>(null);
@@ -72,6 +73,19 @@ export default function SettingsPage() {
                 <input className="field col-span-2 !min-h-[40px] text-sm" value={a.description} onChange={(e) => setS({ ...s, amenities: s.amenities.map((x, j) => (j === i ? { ...x, description: e.target.value } : x)) })} aria-label="Description" />
               </div>
             ))}
+          </div>
+        </Card>
+        <Card className="xl:col-span-2">
+          <h2 id="payments" className="mb-1 scroll-mt-28 text-2xl text-forest">Online payment</h2>
+          <p className="mb-4 text-sm text-charcoal-500">Guests can pay after they book. The amount = room price per night × nights (set prices in Rooms). Card/UPI payments through Razorpay start working once the Razorpay keys are added in Vercel; a UPI ID works right away.</p>
+          <label className="mb-4 flex items-center gap-2 text-sm"><input type="checkbox" checked={s.payment.enabled} onChange={(e) => setS({ ...s, payment: { ...s.payment, enabled: e.target.checked } })} /> Show “Pay” option to guests</label>
+          <div className="grid gap-4 md:grid-cols-3">
+            <div><label className="label">Advance to collect online (%)</label>
+              <select className="field" value={s.payment.advancePercent} onChange={(e) => setS({ ...s, payment: { ...s.payment, advancePercent: Number(e.target.value) } })}>
+                {[100, 50, 30, 25, 20, 10].map((v) => <option key={v} value={v}>{v === 100 ? "Full amount (100%)" : `${v}% advance`}</option>)}
+              </select></div>
+            <div><label className="label">Your UPI ID (optional)</label><input className="field" placeholder="example@okhdfcbank" value={s.payment.upiId} onChange={(e) => setS({ ...s, payment: { ...s.payment, upiId: e.target.value.trim() } })} /></div>
+            <div><label className="label">Name shown in UPI app</label><input className="field" value={s.payment.upiName} onChange={(e) => setS({ ...s, payment: { ...s.payment, upiName: e.target.value } })} /></div>
           </div>
         </Card>
         <ChangePassword />

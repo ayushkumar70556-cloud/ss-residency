@@ -50,6 +50,7 @@ export async function getSettings() {
   const base = {
     phone: SITE.phone, whatsapp: SITE.whatsapp, email: SITE.email, addressLine: SITE.addressLine,
     mapEmbedUrl: SITE.mapEmbedUrl, social: SITE.social, amenities: DEFAULT_AMENITIES as Amenity[], content: DEFAULT_CONTENT, offer: DEFAULT_OFFER as typeof DEFAULT_OFFER,
+    payment: { enabled: true, advancePercent: 100, upiId: "", upiName: "SS Residency" },
   };
   const s = await safe(async () => plain<Partial<typeof base>>(await Setting.findOne({ key: "site" }).lean()) || {}, {});
   const merged = {
@@ -58,6 +59,7 @@ export async function getSettings() {
     content: { ...base.content, ...(s?.content || {}) },
     social: { ...base.social, ...(s?.social || {}) },
     offer: { ...base.offer, ...(s?.offer || {}) },
+    payment: { ...base.payment, ...(s?.payment || {}) },
   } as typeof base;
   if (!merged.amenities?.length) merged.amenities = base.amenities;
   return merged;

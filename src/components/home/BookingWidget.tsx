@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import { useAccount, saveDraft, takeDraft } from "../account/AccountProvider";
+import PayBox from "../account/PayBox";
 
 type Props = { whatsapp: string; rooms: string[] };
 type F = { checkIn: string; checkOut: string; adults: number; children: number; accommodation: string };
@@ -27,6 +28,7 @@ export default function BookingWidget({ whatsapp, rooms }: Props) {
   const [f, setF] = useState<F>({ checkIn: "", checkOut: "", adults: 2, children: 0, accommodation: "No preference" });
   const [err, setErr] = useState<{ checkIn?: string; checkOut?: string }>({});
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
+  const [bookingId, setBookingId] = useState("");
 
   useEffect(() => {
     setToday(todayISO());
@@ -72,6 +74,7 @@ export default function BookingWidget({ whatsapp, rooms }: Props) {
       const d = await res.json().catch(() => ({}));
       if (res.status === 401 && d.loginRequired) { setState("idle"); goLogin(); return; }
       if (!res.ok) throw new Error(d.error || "Could not send your enquiry");
+      setBookingId(d.id ? String(d.id) : "");
     } catch (e) {
       setApiError((e as Error).message);
       setState("idle");
@@ -101,6 +104,7 @@ export default function BookingWidget({ whatsapp, rooms }: Props) {
               <Link className="btn line" href="/account">My Bookings</Link>
               <button type="button" className="btn line" onClick={() => setState("idle")}>Edit</button>
             </div>
+            {bookingId && <div style={{ flexBasis: "100%" }}><PayBox bookingId={bookingId} whatsapp={whatsapp} /></div>}
           </div>
         ) : (
           <>

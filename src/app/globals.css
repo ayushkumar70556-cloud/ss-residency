@@ -420,3 +420,4 @@ html.lenis,html.lenis body{height:auto}
 @media(max-width:640px){header .lgn{display:inline-flex;width:auto;min-height:38px;padding:0 13px;gap:6px;font-size:12.5px;background:var(--f);color:#F8F4E9;border-color:var(--f)}header .lgn span{display:inline;max-width:84px;overflow:hidden;text-overflow:ellipsis}header .lgn svg{width:15px;height:15px}}
 @media(max-width:360px){header .lgn span{display:none}header .lgn{width:38px;padding:0;justify-content:center}}
 @media(max-width:640px){.brand{gap:9px}.brand img,header.s .brand img{width:44px;height:44px}.bn{font-size:19px}.bs{font-size:8.5px;letter-spacing:.24em;margin-top:4px}.navr{gap:8px}}
+.spin{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}

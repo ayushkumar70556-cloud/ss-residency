@@ -39,7 +39,12 @@ const EnquirySchema = new Schema(
     message: { type: String, maxlength: 2000 },
     status: { type: String, enum: ENQUIRY_STATUSES, default: "new", index: true },
     notes: { type: String, maxlength: 2000, default: "" },
-    amount: { type: Number, min: 0, max: 10000000, default: 0 }, // ₹ actually received (entered by owner)
+    amount: { type: Number, min: 0, max: 10000000, default: 0 }, // ₹ received (online payments add to it; owner can edit)
+    paymentStatus: { type: String, enum: ["unpaid", "pending", "paid"], default: "unpaid", index: true },
+    paidOnline: { type: Number, default: 0 },
+    payOrderId: { type: String, default: "" },
+    payId: { type: String, default: "" },
+    paidAt: { type: Date },
   },
   { timestamps: true }
 );
@@ -100,6 +105,7 @@ const SettingSchema = new Schema(
     social: { instagram: String, facebook: String, youtube: String },
     amenities: [{ key: String, label: String, description: String, icon: String, confirmed: Boolean }],
     offer: { enabled: Boolean, text: String, cta: String, link: String },
+    payment: { enabled: Boolean, advancePercent: Number, upiId: String, upiName: String },
     content: {
       heroTitle: String,
       heroSubtitle: String,

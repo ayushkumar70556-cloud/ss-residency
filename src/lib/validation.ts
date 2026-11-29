@@ -82,6 +82,14 @@ export const settingsSchema = z.object({
     .array(z.object({ key: z.string(), label: z.string(), description: z.string(), icon: z.string(), confirmed: z.boolean() }))
     .optional(),
   offer: z.object({ enabled: z.boolean(), text: z.string().max(200), cta: z.string().max(40), link: z.string().max(200) }).optional(),
+  payment: z
+    .object({
+      enabled: z.boolean(),
+      advancePercent: z.coerce.number().int().min(10).max(100),
+      upiId: z.string().trim().max(80).refine((v) => v === "" || /^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(v), "UPI ID looks wrong (example: name@okhdfcbank)"),
+      upiName: z.string().trim().max(60),
+    })
+    .optional(),
   content: z
     .object({ heroTitle: z.string().max(140), heroSubtitle: z.string().max(300), aboutTitle: z.string().max(140), aboutText: z.string().max(3000) })
     .partial()

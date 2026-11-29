@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CalendarDays, LogOut, Users, BedDouble } from "lucide-react";
 import { useAccount } from "./AccountProvider";
 import Arrow from "../ui/Arrow";
+import PayBox from "./PayBox";
 
 type B = { _id: string; source: string; checkIn?: string; checkOut?: string; adults?: number; children?: number; guests?: number; accommodation?: string; message?: string; status: string; createdAt: string };
 
@@ -68,6 +69,7 @@ export default function MyBookings() {
                 </div>
                 {b.message && <p style={{ margin: "10px 0 0", color: "var(--mu)", fontSize: 14 }}>{b.message}</p>}
                 <p style={{ margin: "10px 0 0", fontSize: 13, color: "var(--mu)" }}>{st.note}</p>
+                {b.source !== "contact-form" && <PayBox bookingId={b._id} whatsapp={process.env.NEXT_PUBLIC_WHATSAPP} compact />}
               </article>
             );
           })}
