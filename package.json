@@ -2,13 +2,14 @@
   "name": "ss-residency-holiday-homes",
   "version": "1.0.0",
   "private": true,
-  "description": "SS Residency Holiday Homes, Kadapra, Thiruvalla — website + admin. Designed & Developed by Ayush Kumar",
+  "description": "SS Residency Holiday Homes, Kadapra, Thiruvalla \u2014 website + admin. Designed & Developed by Ayush Kumar",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "seed": "node scripts/seed.mjs"
+    "seed": "node scripts/seed.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -18,7 +19,7 @@
     "lenis": "^1.1.18",
     "lucide-react": "^0.460.0",
     "mongoose": "^8.8.2",
-    "next": "14.2.18",
+    "next": "^14.2.18",
     "react": "18.3.1",
     "react-dom": "18.3.1",
     "server-only": "^0.0.1",
@@ -32,7 +33,7 @@
     "autoprefixer": "^10.4.20",
     "dotenv": "^16.4.5",
     "eslint": "^8.57.1",
-    "eslint-config-next": "14.2.18",
+    "eslint-config-next": "^14.2.18",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.15",
     "typescript": "^5.6.3"
