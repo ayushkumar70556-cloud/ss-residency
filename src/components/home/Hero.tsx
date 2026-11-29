@@ -7,7 +7,7 @@ import Arrow from "../ui/Arrow";
 import { HERO_SLIDES } from "@/config/images";
 
 /** Hero (client mockup): crossfading slides, "Welcome to SS Residency Holiday Homes", 4 pillars, two CTAs. */
-export default function Hero({ subtitle }: { title?: string; subtitle?: string; location?: string }) {
+export default function Hero({}: { title?: string; subtitle?: string; location?: string }) {
   const [i, setI] = useState(0);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const reduce = useRef(false);
@@ -36,7 +36,7 @@ export default function Hero({ subtitle }: { title?: string; subtitle?: string; 
         <div className="eyb fi" style={{ animationDelay: ".7s" }}>WELCOME TO</div>
         <h1 className="fi" style={{ animationDelay: ".85s" }}>SS Residency<em>Holiday Homes</em></h1>
         <div className="rule fi" style={{ animationDelay: "1s" }} />
-        <p className="tag fi" style={{ animationDelay: "1.1s" }}>{subtitle && subtitle.length < 60 ? subtitle : "Your Gateway to Kerala's Serenity"}</p>
+        <p className="tag fi" style={{ animationDelay: "1.1s" }}>Your Gateway to Kerala&apos;s Serenity</p>
         <div className="chips fi" style={{ animationDelay: "1.25s" }}>
           <span><BedDouble size={20} /> Stay</span>
           <span><Plane size={19} /> Travel</span>

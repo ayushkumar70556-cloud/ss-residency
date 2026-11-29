@@ -33,7 +33,7 @@ const Palm = () => (
   </svg>
 );
 
-export function ExploreAbout({ title, text }: { title: string; text: string }) {
+export function ExploreAbout({ text }: { title?: string; text: string }) {
   return (
     <section className="wrap exab" aria-label="Explore Kerala and about us">
       <Link href="/explore-kerala" className="excard rv">
@@ -44,7 +44,7 @@ export function ExploreAbout({ title, text }: { title: string; text: string }) {
       </Link>
       <div className="abtx rv" style={{ "--d": 1 } as React.CSSProperties}>
         <span className="eyl">ABOUT US</span>
-        <h2>{title && title.length < 70 ? title : "A Comfortable Stay with Kerala Hospitality"}</h2>
+        <h2>A Comfortable Stay with Kerala Hospitality</h2>
         <p>{text && text.length < 320 ? text : "SS Residency Holiday Homes offers a peaceful and homely stay with modern amenities, rooted in Kerala's warm hospitality."}</p>
         <Link href="/about" className="btn dark">Know More <Arrow /></Link>
         <Palm />

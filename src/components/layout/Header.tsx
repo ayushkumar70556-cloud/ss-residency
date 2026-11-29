@@ -12,7 +12,7 @@ import { NAV_LINKS } from "@/config/site";
 import { SERVICES } from "@/config/services";
 import { ServiceIcon } from "../services/ServiceIcon";
 
-const NAV_KEY: Record<string, string> = { "/": "home", "/about": "about", "/accommodation": "stays", "/gallery": "gallery", "/contact": "contact" };
+const NAV_KEY: Record<string, string> = { "/": "home", "/gallery": "gallery", "/contact": "contact" };
 
 export default function Header({ phone, email }: { phone: string; email: string }) {
   const pathname = usePathname();
