@@ -31,7 +31,7 @@ export default async function PackagesPage() {
             <article key={p.slug} id={p.slug} className="rv" style={{ scrollMarginTop: 110, background: "#fff", borderRadius: 22, overflow: "hidden", boxShadow: "0 24px 50px -30px rgba(0,0,0,.45)", border: "1px solid #efe6d2", display: "flex", flexDirection: "column" }}>
               <div style={{ position: "relative", aspectRatio: "16/10", background: p.tone }}>
                 {p.image ? (
-                  <><Image src={p.image} alt={p.title} fill sizes="(min-width:900px) 33vw, 100vw" style={{ objectFit: "cover" }} /><span className="rep" style={{ left: "auto", right: 10, top: 10, bottom: "auto" }}>Representative image</span></>
+                  <><Image src={p.image} alt={p.title} fill sizes="(min-width:900px) 33vw, 100vw" style={{ objectFit: "cover" }} />{!p.baked && <span className="rep" style={{ left: "auto", right: 10, top: 10, bottom: "auto" }}>Representative image</span>}</>
                 ) : (
                   <span style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", color: "rgba(255,255,255,.4)" }}><ServiceIcon name={p.icon} size={90} strokeWidth={1.1} /></span>
                 )}

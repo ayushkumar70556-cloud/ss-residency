@@ -63,6 +63,11 @@ export function PopularPackages() {
         <button className="pkarr l" onClick={() => move(-1)} aria-label="Previous packages"><ArrowLeft size={20} /></button>
         <div className="pkscroll" ref={row}>
           {PACKAGES.map((p) => (
+            p.baked && p.image ? (
+              <Link key={p.slug} href={`/tour-packages#${p.slug}`} className="pk baked" aria-label={`${p.title}, ${p.duration}`}>
+                <Image src={p.image} alt={`${p.title} — ${p.duration}`} fill sizes="(min-width:1000px) 25vw, 78vw" style={{ objectFit: "cover" }} />
+              </Link>
+            ) : (
             <Link key={p.slug} href={`/tour-packages#${p.slug}`} className="pk" style={{ background: p.tone }}>
               {p.image ? (
                 <>
@@ -75,6 +80,7 @@ export function PopularPackages() {
               <span className="t"><h3>{p.title}</h3><small><CalendarDays size={14} /> {p.duration}</small></span>
               <span className="go" aria-hidden><ArrowRight size={18} /></span>
             </Link>
+            )
           ))}
         </div>
         <button className="pkarr r" onClick={() => move(1)} aria-label="Next packages"><ArrowRight size={20} /></button>

@@ -518,7 +518,7 @@ header.v2 .brand{flex:none}header.v2 .navr{flex:none;gap:8px}
 .pkscroll::-webkit-scrollbar{display:none}
 @media(max-width:1000px){.pkscroll{grid-auto-columns:calc((100% - 18px)/2.2)}}
 @media(max-width:600px){.pkscroll{grid-auto-columns:78%}}
-.pk{position:relative;scroll-snap-align:start;border-radius:20px;overflow:hidden;aspect-ratio:4/3.3;color:#fff;box-shadow:0 20px 40px -24px rgba(0,0,0,.6);display:block}
+.pk{position:relative;scroll-snap-align:start;border-radius:20px;overflow:hidden;aspect-ratio:1368/1001;color:#fff;box-shadow:0 20px 40px -24px rgba(0,0,0,.6);display:block}
 .pk::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,0) 55%)}
 .pk .art{position:absolute;inset:0;display:grid;place-items:center}
 .pk .art svg{width:42%;height:42%;opacity:.35;color:#fff}
@@ -574,3 +574,4 @@ footer.v2 .fb2 a:hover,footer.v2 .ql a:hover{color:#DCC59A}
 .svtx li{display:flex;gap:10px;align-items:flex-start;font-size:15px}
 .svtx li svg{flex:none;color:#1f8a4c;margin-top:3px}
 .svtx .btn{border-radius:999px}
+.pk.baked::after{display:none}.pk.baked{aspect-ratio:1368/1001;transition:transform .5s var(--e),box-shadow .5s}.pk.baked:hover{transform:translateY(-4px)}
