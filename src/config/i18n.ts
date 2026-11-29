@@ -13,6 +13,7 @@ export type Lang = (typeof LANGS)[number]["code"];
 
 export const DICT: Record<Lang, Record<string, string | string[]>> = {
  "en": {
+  "login": "Login",
   "home": "Home",
   "about": "About Us",
   "stays": "Accommodation",
@@ -126,6 +127,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
   "bookingPolicy": "Booking & Cancellation Policy"
  },
  "hi": {
+  "login": "लॉगिन",
   "home": "होम",
   "about": "हमारे बारे में",
   "stays": "ठहरने की जगह",
@@ -239,6 +241,7 @@ export const DICT: Record<Lang, Record<string, string | string[]>> = {
   "bookingPolicy": "बुकिंग और कैंसलेशन पॉलिसी"
  },
  "ml": {
+  "login": "ലോഗിൻ",
   "home": "ഹോം",
   "about": "ഞങ്ങളെക്കുറിച്ച്",
   "stays": "താമസസൗകര്യം",

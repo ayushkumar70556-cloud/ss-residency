@@ -17,6 +17,12 @@ export default function Header({ phone, email }: { phone: string; email: string 
   const { t } = useLang();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" }).then((r) => r.json()).then((d) => setLoggedIn(Boolean(d.loggedIn))).catch(() => {});
+  }, [pathname]);
+  const loginHref = loggedIn ? "/admin" : "/admin/login";
+  const loginLabel = loggedIn ? "Dashboard" : t("login");
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 30);
@@ -50,6 +56,10 @@ export default function Header({ phone, email }: { phone: string; email: string 
           </ul>
           <div className="navr">
             <div className="hctrl"><LangSelect /><ThemeToggle /></div>
+            <Link href={loginHref} className="lgn" aria-label={loginLabel}>
+              <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg>
+              <span>{loginLabel}</span>
+            </Link>
             <Link href="/#booking" className="btn gold navbk mag">{t("book")} <Arrow /></Link>
             <button className="burger" onClick={() => setOpen((o) => !o)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mm">
               <i /><i /><i />
@@ -65,6 +75,7 @@ export default function Header({ phone, email }: { phone: string; email: string 
           </Link>
         ))}
         <div className="hctrl"><LangSelect /><ThemeToggle /></div>
+        <Link href={loginHref} className="btn ghost" style={{ marginTop: 22, alignSelf: "flex-start" }} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>{loggedIn ? "Owner Dashboard" : `${t("login")} →`}</Link>
         <div className="mmc">{phone} · {email}<br />Kadapra, Thiruvalla, Kerala</div>
       </div>
     </>
