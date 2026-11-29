@@ -8,9 +8,9 @@ import { SERVICES } from "@/config/services";
 import { PACKAGES } from "@/config/packages";
 import { ServiceIcon } from "../services/ServiceIcon";
 
-export function ServicesStrip() {
+export function ServicesStrip({ overlap = true }: { overlap?: boolean }) {
   return (
-    <section className="svs" aria-labelledby="svs-h">
+    <section className="svs" aria-labelledby="svs-h" style={overlap ? undefined : { marginTop: 0, paddingTop: "clamp(36px,5vw,60px)" }}>
       <div className="wrap">
         <div className="bar rv">
           <div className="head"><span className="eyc">OUR SERVICES</span><h2 id="svs-h">Complete Holiday &amp; Travel Solutions</h2></div>
