@@ -52,7 +52,7 @@ export default async function PackagesPage() {
         </div>
         <p className="fine">Want a different route — Thekkady, Varkala, Kumarakom or a temple tour? Ask us and we&apos;ll plan it.</p>
       </section>
-      <section className="band tone" id="service-enquiry" style={{ scrollMarginTop: 90 }}>
+      <section className="band" id="service-enquiry" style={{ scrollMarginTop: 90, background: "#EFE8D6" }}>
         <div className="wrap" style={{ maxWidth: 860 }}>
           <div style={{ textAlign: "center", marginBottom: 26 }}>
             <span className="eyc">PLAN YOUR TOUR</span>
