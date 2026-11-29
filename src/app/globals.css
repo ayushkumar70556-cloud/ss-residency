@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* SS Residency — premium design system (ported 1:1 from design-preview/index.html) */
-:root{--font-sans-dev:"Noto Sans Devanagari";--font-sans-ml:"Noto Sans Malayalam";--font-serif-dev:"Noto Serif Devanagari";--font-serif-ml:"Noto Serif Malayalam";color-scheme:light;--ink:#12382B;--card:#fff;--fieldbg:#FCFBF8;--hdr:rgba(248,244,233,.92);--f:#12382B;--f9:#0B261D;--f7:#1A4A39;--g:#C5A46D;--gl:#DCC59A;--gd:#94743F;--iv:#F8F4E9;--ivd:#EFE7D4;--ch:#171B19;--mu:#5A615D;--e:cubic-bezier(.22,1,.36,1);--r:14px;--sh:0 24px 60px -28px rgba(18,56,43,.35)}
+:root{--font-serif:"Cormorant Garamond";--font-sans:"Manrope";--font-sans-dev:"Noto Sans Devanagari";--font-sans-ml:"Noto Sans Malayalam";--font-serif-dev:"Noto Serif Devanagari";--font-serif-ml:"Noto Serif Malayalam";color-scheme:light;--ink:#12382B;--card:#fff;--fieldbg:#FCFBF8;--hdr:rgba(248,244,233,.92);--f:#12382B;--f9:#0B261D;--f7:#1A4A39;--g:#C5A46D;--gl:#DCC59A;--gd:#94743F;--iv:#F8F4E9;--ivd:#EFE7D4;--ch:#171B19;--mu:#5A615D;--e:cubic-bezier(.22,1,.36,1);--r:14px;--sh:0 24px 60px -28px rgba(18,56,43,.35)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px;overflow-x:clip}
 body{margin:0;background:var(--iv);color:var(--ch);transition:background .6s,color .6s;font:16px/1.65 var(--font-sans),var(--font-sans-dev),var(--font-sans-ml),system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}

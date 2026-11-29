@@ -1,15 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Manrope } from "next/font/google";
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 import { SITE } from "@/config/site";
 import { IMAGES } from "@/config/images";
 import { getSettings } from "@/lib/data";
 
-const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-serif", display: "swap" });
-const sans = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans", display: "swap" });
-// Hindi & Malayalam fonts are loaded from Google Fonts below; browsers only fetch them (unicode-range) when those scripts appear.
-const INDIC_FONTS = "https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Serif+Devanagari:wght@500;600&family=Noto+Serif+Malayalam:wght@500;600&display=swap";
+// All fonts load from Google Fonts at runtime (no build-time download); Hindi/Malayalam files are only fetched when those scripts appear.
+const FONTS = "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Serif+Devanagari:wght@500;600&family=Noto+Serif+Malayalam:wght@500;600&display=swap";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -49,11 +46,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     ...(s.email ? { email: s.email } : {}),
   };
   return (
-    <html lang="en-IN" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html lang="en-IN" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="stylesheet" href={INDIC_FONTS} />
+        <link rel="stylesheet" href={FONTS} />
       </head>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
