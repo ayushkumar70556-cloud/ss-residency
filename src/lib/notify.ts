@@ -1,3 +1,4 @@
+import { serviceTitle } from "@/config/services";
 import "server-only";
 
 /**
@@ -20,8 +21,9 @@ export function enquiryText(e: Enq) {
     e.fullName ? `Name: ${e.fullName}` : "",
     e.phone ? `Phone: ${e.phone}` : "",
     e.email ? `Email: ${e.email}` : "",
-    `Dates: ${fmtDate(e.checkIn)} → ${fmtDate(e.checkOut)}`,
+    e.source === "service" ? (e.checkIn ? `Date: ${fmtDate(e.checkIn)}` : "") : `Dates: ${fmtDate(e.checkIn)} → ${fmtDate(e.checkOut)}`,
     `Guests: ${guests}`,
+    e.service ? `Service: ${serviceTitle(String(e.service))}` : "",
     e.accommodation ? `Stay: ${e.accommodation}` : "",
     e.message ? `Message: ${String(e.message).slice(0, 300)}` : "",
     `Source: ${e.source}`,

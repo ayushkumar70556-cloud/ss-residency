@@ -9,21 +9,21 @@ export function nightsBetween(a?: string, b?: string) {
 export function buildWhatsAppUrl(number: string, data: Record<string, string | number | undefined>) {
   const lines = [
     "Hello SS Residency Holiday Homes,",
-    "I would like to enquire about a stay.",
+    data.service ? `I would like to enquire about: ${data.service}.` : "I would like to enquire about a stay.",
     "",
     data.fullName ? `Name: ${data.fullName}` : "",
     data.phone ? `Phone: ${data.phone}` : "",
     data.email ? `Email: ${data.email}` : "",
-    `Check-in: ${fmt(data.checkIn as string)}`,
-    `Check-out: ${fmt(data.checkOut as string)}`,
-    `Nights: ${nightsBetween(data.checkIn as string, data.checkOut as string)}`,
+    ...(data.service
+      ? [data.checkIn ? `Date: ${fmt(data.checkIn as string)}` : ""]
+      : [`Check-in: ${fmt(data.checkIn as string)}`, `Check-out: ${fmt(data.checkOut as string)}`, `Nights: ${nightsBetween(data.checkIn as string, data.checkOut as string)}`]),
     data.adults !== undefined ? `Adults: ${data.adults}` : "",
     data.children !== undefined ? `Children: ${data.children}` : "",
     data.guests !== undefined ? `Guests: ${data.guests}` : "",
     data.accommodation ? `Accommodation preference: ${data.accommodation}` : "",
     data.message ? `Message: ${data.message}` : "",
     "",
-    "Please let me know availability and pricing. Thank you.",
+    data.service ? "Please share the details and charges. Thank you." : "Please let me know availability and pricing. Thank you.",
   ].filter((l, i, arr) => l !== "" || arr[i - 1] !== "");
   return `https://wa.me/${number}?text=${encodeURIComponent(lines.join("\n"))}`;
 }

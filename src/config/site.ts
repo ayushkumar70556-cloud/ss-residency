@@ -47,10 +47,11 @@ export const SITE = {
 
 export const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "About Us", href: "/about" },
-  { label: "Accommodation", href: "/accommodation" },
+  { label: "About", href: "/about" },
+  { label: "Services", href: "/services" },
+  { label: "Tour Packages", href: "/tour-packages" },
+  { label: "Stays", href: "/accommodation" },
   { label: "Gallery", href: "/gallery" },
-  { label: "Explore Kerala", href: "/explore-kerala" },
   { label: "Contact", href: "/contact" },
 ];
 

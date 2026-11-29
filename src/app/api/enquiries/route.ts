@@ -5,7 +5,8 @@ import { Enquiry } from "@/lib/models";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { notifyNewEnquiry } from "@/lib/notify";
 import { getUserSession } from "@/lib/userAuth";
-import { User } from "@/lib/models";
+import { User, GuestRecord } from "@/lib/models";
+import { isValidObjectId } from "mongoose";
 
 /** Public endpoint: stores a booking/contact ENQUIRY (never a confirmed reservation). */
 export async function POST(req: Request) {
@@ -47,6 +48,22 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Please check the form", issues: parsed.error.flatten().fieldErrors }, { status: 422 });
   }
+  // Room bookings need the guest's ID proof on file (uploaded just before, from the booking form)
+  const isRoom = parsed.data.source === "booking-widget" || parsed.data.source === "room-page";
+  let guestRecordId: string | undefined;
+  if (isRoom && hasDb) {
+    const gr = (body as Record<string, unknown>).guestRecord;
+    if (typeof gr !== "string" || !isValidObjectId(gr)) return NextResponse.json({ error: "Please add your ID proof to book a room", idRequired: true }, { status: 422 });
+    await connectDB();
+    const rec = await GuestRecord.findOne({ _id: gr, user: guest.sub, idFront: { $ne: null } }).lean();
+    if (!rec) return NextResponse.json({ error: "Please add your ID proof to book a room", idRequired: true }, { status: 422 });
+    if (rec.enquiry) {
+      // ID reused for another stay: a fresh register entry for this stay, same ID photos
+      const { _id, enquiry, createdAt, updatedAt, ...copy } = rec as Record<string, unknown>;
+      void _id; void enquiry; void createdAt; void updatedAt;
+      guestRecordId = String((await GuestRecord.create(copy))._id);
+    } else guestRecordId = String(rec._id);
+  }
   // Owner alert (WhatsApp / webhook) — runs even without a database; never blocks the response for long.
   const record = { ...parsed.data, ...(profile ? { fullName: (parsed.data as { fullName?: string }).fullName || profile.name, email: (parsed.data as { email?: string }).email || profile.email, phone: (parsed.data as { phone?: string }).phone || profile.phone } : {}), user: guest.sub };
   await notifyNewEnquiry(record as Record<string, unknown>).catch(() => {});
@@ -56,7 +73,11 @@ export async function POST(req: Request) {
   }
   try {
     await connectDB();
-    const doc = await Enquiry.create(record);
+    const doc = await Enquiry.create({ ...record, ...(guestRecordId ? { guestRecord: guestRecordId } : {}) });
+    if (guestRecordId) {
+      const d = parsed.data as { checkIn?: Date; checkOut?: Date; accommodation?: string; adults?: number; children?: number; guests?: number };
+      await GuestRecord.updateOne({ _id: guestRecordId, enquiry: null }, { enquiry: doc._id, checkIn: d.checkIn, checkOut: d.checkOut, room: d.accommodation || "", adults: d.adults ?? d.guests ?? 0, children: d.children ?? 0 }).catch(() => {});
+    }
     return NextResponse.json({ ok: true, stored: true, id: doc._id }, { status: 201 });
   } catch (e) {
     console.error(e);

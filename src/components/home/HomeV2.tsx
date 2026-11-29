@@ -1,0 +1,116 @@
+"use client";
+import Image from "next/image";
+import Link from "next/link";
+import { useRef } from "react";
+import { ArrowLeft, ArrowRight, BedDouble, CalendarDays, Leaf, ParkingSquare, PlayCircle, UtensilsCrossed, Wifi } from "lucide-react";
+import Arrow from "../ui/Arrow";
+import { SERVICES } from "@/config/services";
+import { PACKAGES } from "@/config/packages";
+import { ServiceIcon } from "../services/ServiceIcon";
+
+export function ServicesStrip() {
+  return (
+    <section className="svs" aria-labelledby="svs-h">
+      <div className="wrap">
+        <div className="bar rv">
+          <div className="head"><span className="eyc">OUR SERVICES</span><h2 id="svs-h">Complete Holiday &amp; Travel Solutions</h2></div>
+          <div className="svg8">
+            {SERVICES.map((s) => (
+              <Link key={s.slug} href={`/services#${s.slug}`} className="svc"><ServiceIcon name={s.icon} size={34} strokeWidth={1.5} />{s.title}</Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const Palm = () => (
+  <svg className="palm" viewBox="0 0 200 180" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
+    <path d="M120 175c-4-40 0-80 14-120M134 55c-18-14-44-14-62 0M134 55c4-22 20-36 44-38M134 55c18-8 38-4 52 10M134 55c-6-20-24-32-46-30M134 55c-20 2-36 16-42 36" />
+    <path d="M70 175c-2-26 2-52 10-76M80 99c-12-8-28-8-40 2M80 99c4-14 14-22 28-22M80 99c12-4 24 0 32 10" />
+    <path d="M10 170h180M30 162c20-6 40-6 60 0s40 6 60 0" />
+  </svg>
+);
+
+export function ExploreAbout({ title, text }: { title: string; text: string }) {
+  return (
+    <section className="wrap exab" aria-label="Explore Kerala and about us">
+      <Link href="/explore-kerala" className="excard rv">
+        <Image src="/images/explore-backwaters.webp" alt="Kerala backwaters with a houseboat" fill sizes="(min-width:900px) 55vw, 100vw" style={{ objectFit: "cover" }} />
+        <span className="play" aria-hidden><PlayCircle size={26} /></span>
+        <span className="t"><h3>Explore Kerala</h3><p>Backwaters · Hills · Beaches · Culture</p></span>
+        <span className="rep" style={{ zIndex: 3, left: "auto", right: 14, top: 14, bottom: "auto" }}>Representative image</span>
+      </Link>
+      <div className="abtx rv" style={{ "--d": 1 } as React.CSSProperties}>
+        <span className="eyl">ABOUT US</span>
+        <h2>{title && title.length < 70 ? title : "A Comfortable Stay with Kerala Hospitality"}</h2>
+        <p>{text && text.length < 320 ? text : "SS Residency Holiday Homes offers a peaceful and homely stay with modern amenities, rooted in Kerala's warm hospitality."}</p>
+        <Link href="/about" className="btn dark">Know More <Arrow /></Link>
+        <Palm />
+      </div>
+    </section>
+  );
+}
+
+export function PopularPackages() {
+  const row = useRef<HTMLDivElement>(null);
+  const move = (dir: number) => { const el = row.current; if (el) el.scrollBy({ left: dir * (el.clientWidth / 2), behavior: "smooth" }); };
+  return (
+    <section className="wrap pkgs" aria-labelledby="pk-h">
+      <div className="head"><span className="eyc" id="pk-h">POPULAR TOUR PACKAGES</span></div>
+      <div className="pkrow">
+        <button className="pkarr l" onClick={() => move(-1)} aria-label="Previous packages"><ArrowLeft size={20} /></button>
+        <div className="pkscroll" ref={row}>
+          {PACKAGES.map((p) => (
+            <Link key={p.slug} href={`/tour-packages#${p.slug}`} className="pk" style={{ background: p.tone }}>
+              {p.image ? (
+                <>
+                  <Image src={p.image} alt={p.title} fill sizes="(min-width:1000px) 25vw, 78vw" style={{ objectFit: "cover" }} />
+                  <span className="rep" style={{ left: "auto", right: 10, top: 10, bottom: "auto" }}>Representative image</span>
+                </>
+              ) : (
+                <span className="art"><ServiceIcon name={p.icon} /></span>
+              )}
+              <span className="t"><h3>{p.title}</h3><small><CalendarDays size={14} /> {p.duration}</small></span>
+              <span className="go" aria-hidden><ArrowRight size={18} /></span>
+            </Link>
+          ))}
+        </div>
+        <button className="pkarr r" onClick={() => move(1)} aria-label="Next packages"><ArrowRight size={20} /></button>
+      </div>
+      <p className="fine" style={{ marginTop: 6 }}>Sample itineraries — every package can be customised. Charges are shared on enquiry.</p>
+    </section>
+  );
+}
+
+export function AmenityBar() {
+  const items = [
+    { Icon: BedDouble, t: "Comfortable Rooms" },
+    { Icon: Wifi, t: "Wi-Fi" },
+    { Icon: ParkingSquare, t: "Parking Space" },
+    { Icon: UtensilsCrossed, t: "Dining Area" },
+    { Icon: Leaf, t: "Peaceful Ambience" },
+  ];
+  return (
+    <div className="wrap"><div className="ambar rv">{items.map(({ Icon, t }) => <div key={t}><Icon size={28} strokeWidth={1.5} /> {t}</div>)}</div></div>
+  );
+}
+
+export function PlanCTA({ whatsapp }: { whatsapp: string }) {
+  const text = encodeURIComponent("Hello SS Residency, I would like to plan a Kerala trip / stay. Please share the details.");
+  return (
+    <div className="wrap">
+      <section className="ctab rv" aria-label="Plan your Kerala experience">
+        <div className="bg"><Image src="/images/hero-3.webp" alt="" fill sizes="100vw" style={{ objectFit: "cover" }} /></div>
+        <div className="in">
+          <div><h2>Plan Your Kerala Experience With Us!</h2><p>Stay, Travel, Celebrate and Explore — All at One Place.</p></div>
+          <a className="btn gold" href={`https://wa.me/${whatsapp}?text=${text}`} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden style={{ fill: "currentColor", stroke: "none" }}><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1-1.4-1-2.6 0-1.3.7-1.9.9-2.1.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.2.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z" /></svg>
+            Enquire on WhatsApp
+          </a>
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SERVICE_SLUGS } from "@/config/services";
 
 const today = () => {
   const d = new Date();
@@ -36,7 +37,21 @@ export const contactSchema = stayDates({
   message: z.string().trim().max(2000).optional().default(""),
 });
 
-export const enquirySchema = z.union([bookingSchema, contactSchema]);
+/** Holiday-service request (tour, airport transfer, boating…). Date is optional. */
+export const serviceSchema = z
+  .object({
+    source: z.literal("service"),
+    service: z.enum(SERVICE_SLUGS),
+    fullName: z.string().trim().min(2, "Please enter your name").max(120),
+    email: z.string().trim().email("Enter a valid email"),
+    phone,
+    checkIn: z.union([dateStr, z.literal("").transform(() => undefined)]).optional(),
+    guests: z.coerce.number().int().min(1).max(500),
+    message: z.string().trim().max(2000).optional().default(""),
+  })
+  .refine((d) => !d.checkIn || d.checkIn >= today(), { message: "Date cannot be in the past", path: ["checkIn"] });
+
+export const enquirySchema = z.union([bookingSchema, contactSchema, serviceSchema]);
 
 export const signupSchema = z.object({
   name: z.string().trim().min(2, "Please enter your full name").max(120),

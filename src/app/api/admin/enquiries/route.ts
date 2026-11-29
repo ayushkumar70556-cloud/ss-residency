@@ -13,7 +13,8 @@ export async function GET(req: Request) {
   const q = (sp.get("q") || "").trim().slice(0, 60);
   const filter: Record<string, unknown> = {};
   if (status && status !== "all") filter.status = status;
-  if (type === "bookings") filter.source = { $ne: "contact-form" };
+  if (type === "bookings") filter.source = { $in: ["booking-widget", "room-page"] };
+  if (type === "services") filter.source = "service";
   if (type === "messages") filter.source = "contact-form";
   if (sp.get("paid") === "1") filter.amount = { $gt: 0 };
   if (q) {

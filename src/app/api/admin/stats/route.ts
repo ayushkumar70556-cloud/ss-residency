@@ -19,7 +19,7 @@ const istMonth = (monthsAgo = 0) => {
   return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - monthsAgo, 1) - IST);
 };
 const pct = (now: number, before: number) => (before > 0 ? Math.round(((now - before) / before) * 100) : null);
-const BOOKING = { source: { $ne: "contact-form" } };
+const BOOKING = { source: { $in: ["booking-widget", "room-page"] } };
 const PAID = { status: { $ne: "cancelled" }, amount: { $gt: 0 } };
 const guestsOf = { $ifNull: ["$guests", { $add: [{ $ifNull: ["$adults", 0] }, { $ifNull: ["$children", 0] }] }] };
 

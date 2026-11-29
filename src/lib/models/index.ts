@@ -25,7 +25,9 @@ const UserSchema = new Schema(
 export const ENQUIRY_STATUSES = ["new", "contacted", "confirmed", "cancelled", "closed"] as const;
 const EnquirySchema = new Schema(
   {
-    source: { type: String, enum: ["booking-widget", "contact-form", "room-page"], required: true },
+    source: { type: String, enum: ["booking-widget", "contact-form", "room-page", "service"], required: true },
+    service: { type: String, default: "", index: true },
+    guestRecord: { type: Schema.Types.ObjectId, ref: "GuestRecord" },
     user: { type: Schema.Types.ObjectId, ref: "User", index: true },
     fullName: { type: String, trim: true, maxlength: 120 },
     email: { type: String, trim: true, lowercase: true, maxlength: 160 },
@@ -116,6 +118,36 @@ const SettingSchema = new Schema(
   { timestamps: true }
 );
 
+/* ---------------- Guest register (PRIVATE — ID proofs; only ever served to the logged-in owner) ---------------- */
+const IdPhotoSchema = new Schema({ data: { type: Buffer, required: true }, type: { type: String, required: true }, size: Number }, { timestamps: true });
+const GuestRecordSchema = new Schema(
+  {
+    user: { type: Schema.Types.ObjectId, ref: "User", index: true },
+    enquiry: { type: Schema.Types.ObjectId, ref: "Enquiry", index: true },
+    fullName: { type: String, required: true, trim: true, maxlength: 120 },
+    phone: { type: String, trim: true, maxlength: 30, default: "" },
+    email: { type: String, trim: true, lowercase: true, maxlength: 160, default: "" },
+    address: { type: String, trim: true, maxlength: 400, default: "" },
+    city: { type: String, trim: true, maxlength: 80, default: "" },
+    state: { type: String, trim: true, maxlength: 80, default: "" },
+    pincode: { type: String, trim: true, maxlength: 12, default: "" },
+    nationality: { type: String, trim: true, maxlength: 60, default: "Indian" },
+    idType: { type: String, enum: ["aadhaar", "passport", "driving-licence", "voter-id", "other"], required: true },
+    idNumber: { type: String, trim: true, maxlength: 40, default: "" }, // Aadhaar stored masked (XXXX XXXX 1234)
+    idFront: { type: Schema.Types.ObjectId, ref: "IdPhoto" },
+    idBack: { type: Schema.Types.ObjectId, ref: "IdPhoto" },
+    checkIn: { type: Date },
+    checkOut: { type: Date },
+    room: { type: String, maxlength: 120, default: "" },
+    adults: { type: Number, default: 0 },
+    children: { type: Number, default: 0 },
+    notes: { type: String, maxlength: 1000, default: "" },
+    addedBy: { type: String, enum: ["guest", "owner"], default: "guest" },
+  },
+  { timestamps: true }
+);
+GuestRecordSchema.index({ fullName: "text", phone: "text", email: "text" });
+
 /* ---------------- Media (image bytes stored in MongoDB — used on Vercel when Cloudinary isn't configured) ---------------- */
 const MediaSchema = new Schema({ data: { type: Buffer, required: true }, type: { type: String, required: true }, size: Number }, { timestamps: true });
 
@@ -129,5 +161,7 @@ export const Enquiry = m<mongoose.InferSchemaType<typeof EnquirySchema>>("Enquir
 export const AccommodationModel = m<mongoose.InferSchemaType<typeof AccommodationSchema>>("Accommodation", AccommodationSchema);
 export const GalleryImage = m<mongoose.InferSchemaType<typeof GallerySchema>>("GalleryImage", GallerySchema);
 export const ReviewModel = m<mongoose.InferSchemaType<typeof ReviewSchema>>("Review", ReviewSchema);
+export const IdPhoto = m<mongoose.InferSchemaType<typeof IdPhotoSchema>>("IdPhoto", IdPhotoSchema);
+export const GuestRecord = m<mongoose.InferSchemaType<typeof GuestRecordSchema>>("GuestRecord", GuestRecordSchema);
 export const Media = m<mongoose.InferSchemaType<typeof MediaSchema>>("Media", MediaSchema);
 export const Setting = m<mongoose.InferSchemaType<typeof SettingSchema>>("Setting", SettingSchema);

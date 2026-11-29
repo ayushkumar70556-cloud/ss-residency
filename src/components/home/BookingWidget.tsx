@@ -9,6 +9,8 @@ import Link from "next/link";
 import { Lock } from "lucide-react";
 import { useAccount, saveDraft, takeDraft } from "../account/AccountProvider";
 import PayBox from "../account/PayBox";
+import IdProof, { type IdProofHandle } from "../account/IdProof";
+import { useRef } from "react";
 
 type Props = { whatsapp: string; rooms: string[] };
 type F = { checkIn: string; checkOut: string; adults: number; children: number; accommodation: string };
@@ -29,6 +31,7 @@ export default function BookingWidget({ whatsapp, rooms }: Props) {
   const [err, setErr] = useState<{ checkIn?: string; checkOut?: string }>({});
   const [state, setState] = useState<"idle" | "loading" | "done">("idle");
   const [bookingId, setBookingId] = useState("");
+  const idRef = useRef<IdProofHandle>(null);
 
   useEffect(() => {
     setToday(todayISO());
@@ -67,10 +70,12 @@ export default function BookingWidget({ whatsapp, rooms }: Props) {
     if (Object.keys(e).length) return;
     // Booking requires an account
     if (!user) { goLogin(); return; }
-    setState("loading");
     setApiError("");
+    let guestRecord = "";
+    try { guestRecord = (await idRef.current?.ensure()) || ""; } catch { return; }
+    setState("loading");
     try {
-      const res = await fetch("/api/enquiries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: "booking-widget", ...f }) });
+      const res = await fetch("/api/enquiries", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: "booking-widget", ...f, guestRecord }) });
       const d = await res.json().catch(() => ({}));
       if (res.status === 401 && d.loginRequired) { setState("idle"); goLogin(); return; }
       if (!res.ok) throw new Error(d.error || "Could not send your enquiry");
@@ -132,6 +137,7 @@ export default function BookingWidget({ whatsapp, rooms }: Props) {
                 <label htmlFor="rm">{t("accom")}</label>
                 <div className="fw"><BedDouble /><select className="fld" id="rm" value={f.accommodation} onChange={(e) => set("accommodation", e.target.value)}><option value="No preference">{t("nopref")}</option>{rooms.map((r) => <option key={r}>{r}</option>)}</select></div>
               </div>
+              {user && <IdProof ref={idRef} name={user.name} />}
               <button className="btn dark s2 mag" type="submit" disabled={state === "loading"}>{state === "loading" ? "Preparing…" : <>{t("sendBk")} <Arrow /></>}</button>
             </form>
             <p style={{ margin: "14px 0 0", fontSize: 13, color: "var(--mu)", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>

@@ -8,6 +8,8 @@ import { useLang } from "../i18n/LangProvider";
 import { useRouter, usePathname } from "next/navigation";
 import { Lock } from "lucide-react";
 import { useAccount, saveDraft, takeDraft } from "../account/AccountProvider";
+import IdProof, { type IdProofHandle } from "../account/IdProof";
+import { useRef } from "react";
 
 type Props = { whatsapp: string; source?: "contact-form" | "room-page"; accommodation?: string; compact?: boolean };
 const empty = { fullName: "", email: "", phone: "", checkIn: "", checkOut: "", guests: 2, message: "", company: "" };
@@ -27,6 +29,8 @@ export default function EnquiryForm({ whatsapp, source = "contact-form", accommo
   const [msg, setMsg] = useState("");
   const [wa, setWa] = useState("");
   const [name, setName] = useState("");
+  const idRef = useRef<IdProofHandle>(null);
+  const needsId = source === "room-page";
   useEffect(() => {
     setToday(todayISO());
     const draft = takeDraft<typeof empty>(draftKey);
@@ -69,8 +73,10 @@ export default function EnquiryForm({ whatsapp, source = "contact-form", accommo
     ev.preventDefault();
     if (!validate()) return;
     if (!user) { goLogin(); return; }
+    let guestRecord = "";
+    if (needsId) { try { guestRecord = (await idRef.current?.ensure()) || ""; } catch { return; } }
     setState("loading");
-    const payload = { ...f, source, accommodation };
+    const payload = { ...f, source, accommodation, ...(guestRecord ? { guestRecord } : {}) };
     setWa(buildWhatsAppUrl(whatsapp, payload));
     setName(f.fullName.trim());
     try {
@@ -121,6 +127,7 @@ export default function EnquiryForm({ whatsapp, source = "contact-form", accommo
       <div><label htmlFor={id("checkOut")}>{t("coD")}</label><div className="fw"><CalendarDays /><input className="fld" type="date" min={f.checkIn ? addDaysISO(f.checkIn, 1) : today && addDaysISO(today, 1)} value={f.checkOut} onChange={(e) => set("checkOut", e.target.value)} {...a("checkOut")} /></div>{E({ k: "checkOut" })}</div>
       <div className={full}><label htmlFor={id("guests")}>{t("guests")}</label><div className="fw"><User /><select className="fld" value={f.guests} onChange={(e) => set("guests", Number(e.target.value))} {...a("guests")}>{Array.from({ length: 20 }, (_, i) => <option key={i} value={i + 1}>{i + 1} Guest{i ? "s" : ""}</option>)}</select></div></div>
       <div className={full}><label htmlFor={id("message")}>{t("msg")}</label><textarea className="fld" maxLength={2000} placeholder="Tell us about your stay or any special request…" value={f.message} onChange={(e) => set("message", e.target.value)} id={id("message")} /></div>
+      {needsId && user && <IdProof ref={idRef} name={user.name} />}
       {state === "error" && (
         <div className={full} role="alert" style={{ display: "flex", gap: 10, border: "1px solid #f1c7c2", background: "#fdf1ef", color: "#8a2219", padding: 14, borderRadius: 10, fontSize: 14 }}>
           <AlertCircle size={18} style={{ flex: "none", marginTop: 2 }} />
