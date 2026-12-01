@@ -48,8 +48,7 @@ function Shell({ children, email, dbReady }: { children: React.ReactNode; email:
 
   const logout = async () => {
     await fetch("/api/account/logout", { method: "POST" });
-    router.replace("/");
-    router.refresh();
+    window.location.assign("/");
   };
   const search = (e: React.FormEvent) => {
     e.preventDefault();

@@ -13,7 +13,7 @@ type Mode = "login" | "signup";
 export default function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
-  const { refresh, user, isAdmin, ready } = useAccount();
+  const { user, isAdmin, ready } = useAccount();
   const { t } = useLang();
   const next = params.get("next") || "";
   const forBooking = params.get("reason") === "booking";
@@ -23,13 +23,14 @@ export default function LoginForm() {
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
   const [show, setShow] = useState(false);
+  const [done, setDone] = useState(false);
 
   // Already signed in? Go where they were heading.
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || busy) return;
     if (isAdmin) router.replace(next.startsWith("/admin") ? next : "/admin");
     else if (user) router.replace(next && !next.startsWith("/admin") && !next.startsWith("/login") ? next : "/account");
-  }, [ready, user, isAdmin, next, router]);
+  }, [ready, user, isAdmin, next, router, busy]);
 
   const set = (k: "name" | "email" | "phone" | "password", v: string) => { setF((p) => ({ ...p, [k]: v })); setErrors((e) => ({ ...e, [k]: "" })); };
 
@@ -43,25 +44,31 @@ export default function LoginForm() {
     setErrors(er);
     if (Object.keys(er).length) return;
     setBusy(true); setMsg("");
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 25000);
     try {
       const res = await fetch(`/api/account/${mode}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(mode === "signup" ? f : { email: f.email, password: f.password }),
+        signal: ctrl.signal,
+        cache: "no-store",
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (d.issues) setErrors(Object.fromEntries(Object.entries(d.issues).map(([k, v]) => [k, (v as string[])[0]])));
-        throw new Error(d.error || "Something went wrong");
+        throw new Error(d.error || "Something went wrong. Please try again.");
       }
-      await refresh();
-      if (d.role === "admin") router.replace(next.startsWith("/admin") ? next : "/admin");
-      else router.replace(next && !next.startsWith("/admin") && !next.startsWith("/login") ? next : "/account");
-      router.refresh();
+      setDone(true);
+      const target = d.role === "admin" ? (next.startsWith("/admin") ? next : "/admin") : next && !next.startsWith("/admin") && !next.startsWith("/login") ? next : "/account";
+      // A full page load picks up the new login cookie everywhere at once (no half-updated screens).
+      window.location.assign(target);
     } catch (err) {
-      setMsg((err as Error).message);
-    } finally {
+      const e2 = err as Error;
+      setMsg(e2.name === "AbortError" ? "The server is taking too long. Please check your internet and try again." : e2.message);
       setBusy(false);
+    } finally {
+      clearTimeout(timer);
     }
   };
 
@@ -108,7 +115,7 @@ export default function LoginForm() {
         </div>
         {msg && <p role="alert" style={{ margin: 0, padding: "10px 14px", borderRadius: 10, background: "#fdf1ef", color: "#8a2219", fontSize: 14 }}>{msg}</p>}
         <button className="btn dark" type="submit" disabled={busy} style={{ width: "100%" }}>
-          {busy && <Loader2 size={16} className="animate-spin" />} {mode === "login" ? t("login") : "Create account"}
+          {busy && <Loader2 size={16} className="spin" />} {done ? "Signing you in…" : busy ? "Please wait…" : mode === "login" ? t("login") : "Create account"}
         </button>
       </form>
 

@@ -7,6 +7,7 @@ import { ArrowRight, BedDouble, Binoculars, CalendarDays, ChevronRight, LayoutGr
 import { chooseService } from "../services/ServiceEnquiry";
 import { ServiceIcon } from "../services/ServiceIcon";
 import type { PackageView } from "@/lib/content";
+import { scrollToId } from "@/lib/scrollTo";
 
 type Svc = { slug: string; title: string; short: string; icon: string };
 type Room = { name: string; slug: string };
@@ -22,14 +23,6 @@ const SVC_ART: Record<string, string> = {
   boating: "/images/ui/svc-boating.webp",
 };
 
-function scrollToId(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const lenis = (window as unknown as { __lenis?: { scrollTo: (t: Element, o?: { offset?: number }) => void } }).__lenis;
-  if (lenis) lenis.scrollTo(el, { offset: -80 });
-  else el.scrollIntoView({ behavior: "smooth", block: "start" });
-  history.replaceState(null, "", `#${id}`);
-}
 const rupee = (n: number) => "₹" + n.toLocaleString("en-IN");
 
 /* ---------------- top: tiles, search, chips ---------------- */
@@ -66,7 +59,7 @@ export function AppTop({ services, packages, rooms }: { services: Svc[]; package
   };
 
   const chips = [
-    { k: "all", label: "All", Icon: LayoutGrid, go: () => window.scrollTo({ top: 0, behavior: "smooth" }) },
+    { k: "all", label: "All", Icon: LayoutGrid, go: () => { const l = (window as unknown as { __lenis?: { scrollTo: (n: number) => void } }).__lenis; if (l) l.scrollTo(0); else window.scrollTo({ top: 0, behavior: "smooth" }); } },
     { k: "stay", label: "Stay", Icon: BedDouble, go: () => scrollToId("stays") },
     { k: "tours", label: "Tours", Icon: Mountain, go: () => scrollToId("packages") },
     { k: "boating", label: "Boating", Icon: Sailboat, go: () => scrollToId("boating") },

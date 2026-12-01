@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import Lenis from "lenis";
+import HashLinks from "./HashLinks";
 
 /** Lenis smooth scrolling on desktop. Disabled for reduced motion & touch devices. */
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
@@ -15,5 +16,5 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     (window as unknown as { __lenis?: Lenis }).__lenis = lenis;
     return () => { cancelAnimationFrame(raf); lenis.destroy(); };
   }, []);
-  return <>{children}</>;
+  return <><HashLinks />{children}</>;
 }

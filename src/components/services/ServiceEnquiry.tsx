@@ -5,6 +5,7 @@ import { AlertCircle, CalendarDays, Lock, User, Sparkles } from "lucide-react";
 import Arrow from "../ui/Arrow";
 import { Tick } from "../home/BookingWidget";
 import { buildWhatsAppUrl, todayISO } from "@/lib/whatsapp";
+import { scrollToId } from "@/lib/scrollTo";
 import { useAccount, saveDraft, takeDraft } from "../account/AccountProvider";
 type Svc = { slug: string; title: string; dateLabel: string; peopleLabel: string };
 
@@ -16,7 +17,7 @@ const DRAFT = "ssr_enquiry_service";
 /** Pick a service from anywhere on the page: window.dispatchEvent(new CustomEvent("ssr:service", { detail: slug })) */
 export const chooseService = (slug: string) => {
   window.dispatchEvent(new CustomEvent("ssr:service", { detail: slug }));
-  document.getElementById("service-enquiry")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => scrollToId("service-enquiry"), 30);
 };
 
 export default function ServiceEnquiry({ whatsapp, initial, services: SERVICES }: { whatsapp: string; initial?: string; services: Svc[] }) {

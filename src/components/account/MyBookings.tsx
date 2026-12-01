@@ -42,7 +42,7 @@ export default function MyBookings() {
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <Link href="/#booking" className="btn gold">New booking <Arrow /></Link>
-          <button className="btn line" onClick={async () => { await logout(); router.replace("/"); router.refresh(); }}><LogOut size={16} /> Logout</button>
+          <button className="btn line" onClick={async () => { await logout(); window.location.assign("/"); }}><LogOut size={16} /> Logout</button>
         </div>
       </div>
 
