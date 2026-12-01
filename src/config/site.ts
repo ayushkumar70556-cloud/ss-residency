@@ -47,12 +47,12 @@ export const SITE = {
 
 export const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "About", href: "/about" },
-  { label: "Services", href: "/services" },
-  { label: "Tour Packages", href: "/tour-packages" },
-  { label: "Stays", href: "/accommodation" },
-  { label: "Gallery", href: "/gallery" },
-  { label: "Contact", href: "/contact" },
+  { label: "About", href: "/#about" },
+  { label: "Services", href: "/#services" },
+  { label: "Tour Packages", href: "/#packages" },
+  { label: "Stays", href: "/#stays" },
+  { label: "Gallery", href: "/#gallery" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 /** Seasonal announcement bar (editable in Admin → Settings). Keep it factual — no invented discounts. */

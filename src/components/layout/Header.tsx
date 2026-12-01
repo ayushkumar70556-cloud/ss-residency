@@ -38,7 +38,7 @@ export default function Header({ phone, email, services }: { phone: string; emai
     return () => window.removeEventListener("keydown", k);
   }, [open]);
 
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : !href.startsWith("/#") && pathname.startsWith(href));
   const tel = phone.replace(/\s/g, "");
 
   return (
@@ -48,18 +48,18 @@ export default function Header({ phone, email, services }: { phone: string; emai
           <Logo />
           <ul className="links">
             {NAV_LINKS.map((l) =>
-              l.href === "/services" ? (
+              l.href === "/#services" ? (
                 <li key={l.href} className="dd" onMouseEnter={() => setDd(true)} onMouseLeave={() => setDd(false)}>
                   <Link href={l.href} className={isActive(l.href) ? "act" : ""} aria-haspopup="true" aria-expanded={dd} onFocus={() => setDd(true)}>
                     {l.label} <ChevronDown size={14} />
                   </Link>
                   <div className={`ddp ${dd ? "o" : ""}`} role="menu">
                     {services.map((s) => (
-                      <Link key={s.slug} href={`/services#${s.slug}`} role="menuitem" onClick={() => setDd(false)} onBlur={(e) => !e.currentTarget.parentElement?.contains(e.relatedTarget as Node) && setDd(false)}>
+                      <Link key={s.slug} href={`/#${s.slug}`} role="menuitem" onClick={() => setDd(false)} onBlur={(e) => !e.currentTarget.parentElement?.contains(e.relatedTarget as Node) && setDd(false)}>
                         <ServiceIcon name={s.icon} size={18} /> <span><b>{s.title}</b><small>{s.short}</small></span>
                       </Link>
                     ))}
-                    <Link href="/services" className="all" onClick={() => setDd(false)}>View all services →</Link>
+                    <Link href="/services" className="all" onClick={() => setDd(false)}>Full service details →</Link>
                   </div>
                 </li>
               ) : (
@@ -76,7 +76,7 @@ export default function Header({ phone, email, services }: { phone: string; emai
               <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg>
               <span>{loginLabel}</span>
             </Link>
-            <Link href="/contact#contact" className="btn gold navbk"><Mail size={15} /> Enquire Now</Link>
+            <Link href="/#service-enquiry" className="btn gold navbk"><Mail size={15} /> Enquire Now</Link>
             <button className="burger" onClick={() => setOpen((o) => !o)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mm">
               <i /><i /><i />
             </button>

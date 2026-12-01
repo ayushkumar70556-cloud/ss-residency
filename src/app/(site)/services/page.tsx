@@ -22,7 +22,7 @@ export default async function ServicesPage() {
   return (
     <>
       <PageHero eyebrow="Our Services" title="Stay, Travel, Celebrate & Explore" image={s.images.pageServices.src} alt={s.images.pageServices.alt} />
-      <ServicesStrip overlap={false} services={SERVICES} />
+      <ServicesStrip overlap={false} services={SERVICES} base="/services" />
       <section className="wrap" style={{ paddingBottom: 30 }}>
         {SERVICES.map((sv, i) => (
           <article key={sv.slug} id={sv.slug} className="svrow">

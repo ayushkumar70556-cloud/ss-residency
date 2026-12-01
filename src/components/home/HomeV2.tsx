@@ -2,12 +2,13 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
-import { ArrowLeft, ArrowRight, BedDouble, CalendarDays, Leaf, ParkingSquare, PlayCircle, UtensilsCrossed, Wifi } from "lucide-react";
+import { ArrowLeft, ArrowRight, BedDouble, CalendarDays, CheckCircle2, Leaf, MapPin, ParkingSquare, PlayCircle, UtensilsCrossed, Wifi } from "lucide-react";
+import { chooseService } from "../services/ServiceEnquiry";
 import Arrow from "../ui/Arrow";
 import type { PackageView } from "@/lib/content";
 import { ServiceIcon } from "../services/ServiceIcon";
 
-export function ServicesStrip({ overlap = true, services }: { overlap?: boolean; services: { slug: string; title: string; icon: string }[] }) {
+export function ServicesStrip({ overlap = true, services, base = "" }: { overlap?: boolean; services: { slug: string; title: string; icon: string }[]; base?: string }) {
   return (
     <section className="svs" aria-labelledby="svs-h" style={overlap ? undefined : { marginTop: 0, paddingTop: "clamp(36px,5vw,60px)" }}>
       <div className="wrap">
@@ -15,7 +16,7 @@ export function ServicesStrip({ overlap = true, services }: { overlap?: boolean;
           <div className="head"><span className="eyc">OUR SERVICES</span><h2 id="svs-h">Complete Holiday &amp; Travel Solutions</h2></div>
           <div className="svg8">
             {services.map((s) => (
-              <Link key={s.slug} href={`/services#${s.slug}`} className="svc"><ServiceIcon name={s.icon} size={34} strokeWidth={1.5} />{s.title}</Link>
+              <Link key={s.slug} href={`${base}#${s.slug}`} className="svc"><ServiceIcon name={s.icon} size={34} strokeWidth={1.5} />{s.title}</Link>
             ))}
           </div>
         </div>
@@ -34,7 +35,7 @@ const Palm = () => (
 
 export function ExploreAbout({ text, image }: { title?: string; text: string; image: { src: string; alt: string } }) {
   return (
-    <section className="wrap exab" aria-label="Explore Kerala and about us">
+    <section className="wrap exab" id="about" aria-label="Explore Kerala and about us" style={{ scrollMarginTop: 90 }}>
       <Link href="/explore-kerala" className="excard rv">
         <Image src={image.src} alt={image.alt} fill sizes="(min-width:900px) 55vw, 100vw" style={{ objectFit: "cover" }} />
         <span className="play" aria-hidden><PlayCircle size={26} /></span>
@@ -52,22 +53,24 @@ export function ExploreAbout({ text, image }: { title?: string; text: string; im
   );
 }
 
+const pickTour = (p: { title: string; duration: string }) => { sessionStorage.setItem("ssr_service_note", `Package: ${p.title} (${p.duration})`); chooseService("tour-packages"); };
+
 export function PopularPackages({ packages }: { packages: PackageView[] }) {
   const row = useRef<HTMLDivElement>(null);
   const move = (dir: number) => { const el = row.current; if (el) el.scrollBy({ left: dir * (el.clientWidth / 2), behavior: "smooth" }); };
   return (
-    <section className="wrap pkgs" aria-labelledby="pk-h">
+    <section className="wrap pkgs" id="packages" aria-labelledby="pk-h" style={{ scrollMarginTop: 90 }}>
       <div className="head"><span className="eyc" id="pk-h">POPULAR TOUR PACKAGES</span></div>
       <div className="pkrow">
         <button className="pkarr l" onClick={() => move(-1)} aria-label="Previous packages"><ArrowLeft size={20} /></button>
         <div className="pkscroll" ref={row}>
           {packages.map((p) => (
             p.baked && p.image ? (
-              <Link key={p.slug} href={`/tour-packages#${p.slug}`} className="pk baked" aria-label={`${p.title}, ${p.duration}`}>
+              <Link key={p.slug} href="#service-enquiry" onClick={(e) => { e.preventDefault(); pickTour(p); }} className="pk baked" aria-label={`Enquire: ${p.title}, ${p.duration}`}>
                 <Image src={p.image} alt={`${p.title} — ${p.duration}`} fill sizes="(min-width:1000px) 25vw, 78vw" style={{ objectFit: "cover" }} />
               </Link>
             ) : (
-            <Link key={p.slug} href={`/tour-packages#${p.slug}`} className="pk" style={{ background: p.tone }}>
+            <Link key={p.slug} href="#service-enquiry" onClick={(e) => { e.preventDefault(); pickTour(p); }} className="pk" style={{ background: p.tone }}>
               {p.image ? (
                 <>
                   <Image src={p.image} alt={p.title} fill sizes="(min-width:1000px) 25vw, 78vw" style={{ objectFit: "cover" }} />
@@ -84,7 +87,7 @@ export function PopularPackages({ packages }: { packages: PackageView[] }) {
         </div>
         <button className="pkarr r" onClick={() => move(1)} aria-label="Next packages"><ArrowRight size={20} /></button>
       </div>
-      <p className="fine" style={{ marginTop: 6 }}>Sample itineraries — every package can be customised. Charges are shared on enquiry.</p>
+      <p className="fine" style={{ marginTop: 6 }}>Tap a package to enquire. Sample itineraries — every package can be customised; charges are shared on enquiry. <Link href="/tour-packages" className="ulink">See full itineraries</Link></p>
     </section>
   );
 }
@@ -117,5 +120,61 @@ export function PlanCTA({ whatsapp, image }: { whatsapp: string; image: { src: s
         </div>
       </section>
     </div>
+  );
+}
+
+/* ---------- everything-on-one-page sections ---------- */
+type SvcCard = { slug: string; title: string; short: string; includes: string[]; icon: string; image: { src: string; alt: string } };
+
+/** All holiday services with photo, summary, what's included and an Enquire button (fills the request form below). */
+export function ServiceCards({ services }: { services: SvcCard[] }) {
+  return (
+    <section className="band" id="services" aria-labelledby="sv-h" style={{ scrollMarginTop: 80 }}>
+      <div className="wrap">
+        <div className="head2"><span className="eyc">HOLIDAY SERVICES</span><h2 id="sv-h" className="h2c">Everything for Your Kerala Holiday</h2><p className="lede">Tell us what you need — our hosts arrange it and share the charges with you.</p></div>
+        <div className="svcards">
+          {services.map((s, i) => (
+            <article key={s.slug} id={s.slug} className="svcard rv" style={{ "--d": i % 4 } as React.CSSProperties}>
+              <div className="ph">
+                <Image src={s.image.src} alt={s.image.alt} fill sizes="(min-width:1100px) 25vw, (min-width:640px) 50vw, 100vw" style={{ objectFit: "cover" }} />
+                <span className="ic"><ServiceIcon name={s.icon} size={22} /></span>
+              </div>
+              <div className="bd">
+                <h3>{s.title}</h3>
+                <p>{s.short}</p>
+                <ul>{s.includes.slice(0, 3).map((x) => <li key={x}><CheckCircle2 size={15} /> {x}</li>)}</ul>
+                <button type="button" className="btn dark" onClick={() => chooseService(s.slug)}>Enquire <Arrow /></button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Tour packages with highlights; "Enquire" pre-fills the request form with the package name. */
+export function PackageCards({ packages }: { packages: PackageView[] }) {
+  return (
+    <section className="band" id="packages" aria-labelledby="pk2-h" style={{ scrollMarginTop: 80, paddingTop: 0 }}>
+      <div className="wrap">
+        <div className="head2"><span className="eyc">TOUR PACKAGES</span><h2 id="pk2-h" className="h2c">Popular Kerala Tours</h2><p className="lede">Sample itineraries planned from your stay — every package can be customised.</p></div>
+        <div className="pkcards">
+          {packages.map((p, i) => (
+            <article key={p.slug} id={p.slug} className="pkcard rv" style={{ "--d": i % 4 } as React.CSSProperties}>
+              <div className="ph" style={{ background: p.tone }}>
+                {p.image ? <Image src={p.image} alt={p.title} fill sizes="(min-width:1100px) 25vw, (min-width:640px) 50vw, 100vw" style={{ objectFit: "cover" }} /> : <span className="art"><ServiceIcon name={p.icon} size={64} strokeWidth={1.2} /></span>}
+              </div>
+              <div className="bd">
+                <h3>{p.title}</h3>
+                <p className="meta"><span><CalendarDays size={14} /> {p.duration}</span>{p.region && <span><MapPin size={14} /> {p.region}</span>}</p>
+                <ul>{p.highlights.slice(0, 4).map((x) => <li key={x}><CheckCircle2 size={15} /> {x}</li>)}</ul>
+                <button type="button" className="btn dark" onClick={() => { sessionStorage.setItem("ssr_service_note", `Package: ${p.title} (${p.duration})`); chooseService("tour-packages"); }}>Enquire for this tour <Arrow /></button>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

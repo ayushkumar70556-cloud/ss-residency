@@ -9,7 +9,8 @@ import Gallery from "@/components/home/Gallery";
 import Explore from "@/components/home/Explore";
 import Testimonials from "@/components/home/Testimonials";
 import ContactSection from "@/components/home/ContactSection";
-import { ServicesStrip, ExploreAbout, PopularPackages, AmenityBar, PlanCTA } from "@/components/home/HomeV2";
+import { ServicesStrip, ExploreAbout, PopularPackages, AmenityBar, PlanCTA, ServiceCards } from "@/components/home/HomeV2";
+import ServiceEnquiry from "@/components/services/ServiceEnquiry";
 import DayEvening from "@/components/home/DayEvening";
 import { Tr } from "@/components/i18n/LangProvider";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -29,6 +30,7 @@ export default async function HomePage() {
       <Hero subtitle={s.content.heroSubtitle} video={s.heroVideo} slides={s.images.heroSlides} />
       <ServicesStrip services={services} />
       <ExploreAbout title={s.content.aboutTitle} text={s.content.aboutText} image={s.images.homeExplore} />
+      <ServiceCards services={services} />
       <PopularPackages packages={packages} />
       <AmenityBar />
 
@@ -57,7 +59,15 @@ export default async function HomePage() {
         </section>
       )}
 
-      <div style={{ height: 30 }} />
+      <section className="band" id="service-enquiry" style={{ scrollMarginTop: 90, background: "#EFE8D6" }}>
+        <div className="wrap" style={{ maxWidth: 860 }}>
+          <div className="head2"><span className="eyc">REQUEST A SERVICE</span><h2 className="h2c">Tours, Transfers, Boating &amp; More</h2><p className="lede">Choose a service or tour and share a few details. Our hosts will call or WhatsApp you with the plan and charges.</p></div>
+          <ServiceEnquiry whatsapp={s.whatsapp} services={services} />
+        </div>
+      </section>
+
+      <ContactSection s={s} />
+
       <PlanCTA whatsapp={s.whatsapp} image={s.images.homeCta} />
     </>
   );
