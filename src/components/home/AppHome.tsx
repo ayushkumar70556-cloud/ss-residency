@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BedDouble, Binoculars, CalendarDays, Car, ChevronRight, LayoutGrid, Mic, Mountain, Plus, Sailboat, Search, Leaf, MapPin } from "lucide-react";
+import { ArrowRight, BedDouble, Binoculars, CalendarDays, ChevronRight, LayoutGrid, Mic, Mountain, Plane, Plus, Sailboat, Search, Leaf, MapPin, TreePalm } from "lucide-react";
 import { chooseService } from "../services/ServiceEnquiry";
 import { ServiceIcon } from "../services/ServiceIcon";
 import type { PackageView } from "@/lib/content";
@@ -38,6 +38,7 @@ export function AppTop({ services, packages, rooms }: { services: Svc[]; package
   const [open, setOpen] = useState(false);
   const [listening, setListening] = useState(false);
   const [chip, setChip] = useState("all");
+  const [tile, setTile] = useState(0);
   const [canMic, setCanMic] = useState(false);
   useEffect(() => { setCanMic(typeof window !== "undefined" && ("webkitSpeechRecognition" in window || "SpeechRecognition" in window)); }, []);
 
@@ -69,7 +70,7 @@ export function AppTop({ services, packages, rooms }: { services: Svc[]; package
     { k: "stay", label: "Stay", Icon: BedDouble, go: () => scrollToId("stays") },
     { k: "tours", label: "Tours", Icon: Mountain, go: () => scrollToId("packages") },
     { k: "boating", label: "Boating", Icon: Sailboat, go: () => scrollToId("boating") },
-    { k: "airport", label: "Airport Pick & Drop", Icon: Car, go: () => scrollToId("airport-transfer") },
+    { k: "airport", label: "Airport Pick & Drop", Icon: Plane, go: () => scrollToId("airport-transfer") },
     { k: "sight", label: "Sightseeing", Icon: Binoculars, go: () => scrollToId("sightseeing") },
   ];
 
@@ -77,9 +78,15 @@ export function AppTop({ services, packages, rooms }: { services: Svc[]; package
     <section className="apptop" aria-label="Find a stay, tour or service">
       <div className="wrap">
         <div className="tiles">
-          <button type="button" className="tile t1" onClick={() => scrollToId("stays")}><img src="/images/ui/tile-stay.webp" alt="" /><b>Holiday Stay</b></button>
-          <button type="button" className="tile t2" onClick={() => scrollToId("packages")}><span className="pop">Popular</span><img src="/images/ui/tile-tours.webp" alt="" /><b>Tour Packages</b></button>
-          <button type="button" className="tile t3" onClick={() => scrollToId("boating")}><img src="/images/ui/tile-boating.webp" alt="" /><b>Boating</b></button>
+          {[
+            { k: "stays", img: "/images/ui/tile-stay.webp", label: "Holiday Stay" },
+            { k: "packages", img: "/images/ui/tile-tours.webp", label: "Tour Packages (popular)" },
+            { k: "boating", img: "/images/ui/tile-boating.webp", label: "Boating" },
+          ].map((t, i) => (
+            <button key={t.k} type="button" className={`ptile ${tile === i ? "on" : ""}`} onClick={() => { setTile(i); scrollToId(t.k); }} aria-label={t.label}>
+              <img src={t.img} alt={t.label} />
+            </button>
+          ))}
         </div>
 
         <div className="srch" onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setTimeout(() => setOpen(false), 150)}>
@@ -97,7 +104,7 @@ export function AppTop({ services, packages, rooms }: { services: Svc[]; package
 
         <div className="chips2" role="tablist" aria-label="Quick categories">
           {chips.map(({ k, label, Icon, go }) => (
-            <button key={k} type="button" role="tab" aria-selected={chip === k} className={chip === k ? "on" : ""} onClick={() => { setChip(k); go(); }}><Icon size={18} strokeWidth={1.7} /> {label}</button>
+            <button key={k} type="button" role="tab" aria-selected={chip === k} className={chip === k ? "on" : ""} onClick={() => { setChip(k); go(); }}><Icon size={k === "all" ? 22 : 26} strokeWidth={1.5} /> <span>{label}</span></button>
           ))}
         </div>
       </div>
@@ -126,16 +133,17 @@ export function AppBanners({ video, poster, second, whatsapp }: { video?: string
           <span className="lk" aria-hidden />
         </div>
         <div className="tx">
-          <p className="s1">Now Serving <Leaf size={20} className="lf" /></p>
+          <p className="s1">NOW SERVING <Leaf size={22} className="lf" /></p>
           <h1>Kerala Holiday Experiences</h1>
-          <button type="button" className="obtn" onClick={() => scrollToId("packages")}>Explore Packages <ChevronRight size={20} /></button>
+          <p className="s2">Stay <i>•</i> Explore <i>•</i> Unwind</p>
+          <button type="button" className="obtn" onClick={() => scrollToId("packages")}>Explore Packages <ArrowRight size={20} /></button>
         </div>
         <span className="rep">{ready ? "Representative video" : "Representative image"}</span>
       </div>
       <a className="bn2" href={wa} target="_blank" rel="noopener noreferrer">
         <Image src={second.src} alt={second.alt} fill sizes="(min-width:1000px) 40vw, 100vw" style={{ objectFit: "cover" }} />
-        <span className="tx"><b>Weekend Kerala Escape</b><small>Stay <i>•</i> Explore <i>•</i> Unwind</small><em /></span>
-        <span className="badge"><svg viewBox="0 0 24 24" aria-hidden><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.2A8.5 8.5 0 1 1 21 11.5Z" /></svg>Plan it on WhatsApp</span>
+        <span className="tx"><b>Weekend Kerala Escape</b><small>Stay in nature&apos;s lap,<br />explore iconic destinations.</small><em /></span>
+        <span className="badge"><TreePalm size={24} strokeWidth={1.8} />Plan Your Trip Today<ArrowRight size={18} /></span>
       </a>
     </section>
   );

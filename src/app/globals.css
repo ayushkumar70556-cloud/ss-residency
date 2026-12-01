@@ -746,3 +746,36 @@ header.v2{background:linear-gradient(180deg,#0a3a2e,#0f4a3b)}
   .appsec .hd h2{font-size:20px;gap:6px;white-space:nowrap}.appsec .hd .pin,.appsec .hd .lf{width:22px;height:22px}
   .appsec .hd a,.appsec .hd button{font-size:13.5px}
 }
+/* v3: photo tiles, stacked chips, refined banners & header buttons */
+.ptile{position:relative;border:0;padding:0;background:none;cursor:pointer;border-radius:22px;transition:transform .45s var(--e),filter .45s}
+.ptile img{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 18px rgba(0,0,0,.35))}
+.ptile:hover{transform:translateY(-4px)}
+.ptile.on img{filter:drop-shadow(0 0 0 #F2C66B) drop-shadow(0 0 10px rgba(242,198,107,.9)) drop-shadow(0 14px 18px rgba(0,0,0,.35))}
+.tiles{max-width:760px;align-items:end}
+.chips2{justify-content:space-between;gap:0;margin-top:16px}
+.chips2 button{flex-direction:column;gap:5px;padding:8px 12px;font-size:13.5px;font-weight:600;min-width:72px;text-align:center;white-space:normal;line-height:1.15}
+.chips2 button span{max-width:96px}
+.chips2 button.on{flex-direction:row;align-self:center;gap:8px;padding:10px 20px;border-radius:999px;background:linear-gradient(180deg,#F3D58C,#D9AE55);color:#173b2e;font-weight:800;font-size:15px;box-shadow:0 8px 18px -8px rgba(0,0,0,.5)}
+.chips2 button.on::after{display:none}
+.chips2 button+button::before{top:22%;bottom:22%}
+.chips2 button.on+button::before,.chips2 button.on::before{display:none}
+.bn1 .s1{font:600 clamp(13px,1.3vw,16px)/1 var(--font-sans),sans-serif;letter-spacing:.32em;color:#1f3d31;margin-bottom:6px}
+.bn1 h1{font:italic 600 clamp(32px,4.2vw,58px)/1 var(--font-serif),Georgia,serif;color:#14532d;margin:6px 0 8px;letter-spacing:0}
+.bn1 .s2{margin:0 0 18px;font-size:clamp(14px,1.4vw,17px);color:#3b403d}.bn1 .s2 i{font-style:normal;color:#E2701B;margin:0 8px}
+.bn2 small{font-size:clamp(13.5px,1.3vw,16px);line-height:1.4}
+.bn2 .badge{gap:2px;font-size:clamp(11px,1.05vw,13px)}
+.bn2 .badge svg{fill:none;stroke:#1f6b45}
+.offer,.ofb{}
+header.v2 .navr .hloc,header.v2 .navr .hph,header.v2 .navr .lgn{width:46px;height:46px;min-height:46px;padding:0;justify-content:center;border-radius:50%;border:1.5px solid #D9B76A;color:#F3E2B4;background:transparent}
+header.v2 .navr .hloc span,header.v2 .navr .hph span,header.v2 .navr .lgn span{display:none}
+header.v2 .navr .lgn{background:linear-gradient(180deg,#F0CF84,#D6A94F);color:#173b2e;border-color:#F0CF84}
+header.v2 .burger{width:46px;height:46px;border-radius:50%;border:1.5px solid #D9B76A;display:none;place-items:center}
+@media(max-width:1260px){header.v2 .burger{display:grid}}
+@media(max-width:640px){header.v2 .navr{gap:6px}header.v2 .navr .hloc,header.v2 .navr .hph,header.v2 .navr .lgn,header.v2 .burger{width:40px;height:40px;min-height:40px}.hph{display:inline-flex!important}}
+@media(max-width:360px){header.v2 .navr .hloc{display:none}}
+.offer{background:linear-gradient(180deg,#FFF6E1,#F6E9C9);color:#1d2a22;font-weight:500;padding:8px 52px}
+.offer::before{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.7) 50%,transparent 70%)}
+.offer a{display:inline-flex;align-items:center;margin-left:10px;padding:4px 14px;border-radius:999px;background:linear-gradient(180deg,#F0CF84,#D6A94F);color:#173b2e;text-decoration:none;font-weight:800;font-size:12.5px;box-shadow:0 4px 10px -4px rgba(0,0,0,.35)}
+.offer a::after{content:" →"}
+.offer button{color:#5a615d}
+@media(max-width:640px){.offer{font-size:12px;padding:7px 40px 7px 12px;text-align:left}.offer a{padding:3px 10px;font-size:11.5px}}
