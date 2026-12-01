@@ -6,8 +6,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
-      - run: npm ci --no-audit --no-fund
+        with: { node-version: 20 }
+      - run: npm install --no-audit --no-fund
       - run: npx tsc --noEmit -p . 2>&1 | tee tsc.txt; exit ${PIPESTATUS[0]}
         shell: bash
       - run: npx next lint --quiet 2>&1 | tail -60 || true
