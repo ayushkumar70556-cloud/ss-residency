@@ -17,7 +17,7 @@ export default async function AccommodationPage() {
   const [rooms, s] = await Promise.all([getAccommodations(), getSettings()]);
   return (
     <>
-      <PageHero eyebrow="Accommodation" title="Stay in Comfort" image={IMAGES.bedroom.src} alt={IMAGES.bedroom.alt} />
+      <PageHero slot="pageStays" eyebrow="Accommodation" title="Stay in Comfort" image={IMAGES.bedroom.src} alt={IMAGES.bedroom.alt} />
       <section className="band">
         <div className="wrap">
           <SectionHeading eyebrow="Our Stays" title="Find Your Space" intro="Every enquiry is answered personally. Share your dates and group size and we'll recommend the best option." />

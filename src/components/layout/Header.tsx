@@ -9,12 +9,11 @@ import ThemeToggle from "./ThemeToggle";
 import { LangSelect, useLang } from "../i18n/LangProvider";
 import { useAccount } from "../account/AccountProvider";
 import { NAV_LINKS } from "@/config/site";
-import { SERVICES } from "@/config/services";
 import { ServiceIcon } from "../services/ServiceIcon";
 
 const NAV_KEY: Record<string, string> = { "/": "home", "/gallery": "gallery", "/contact": "contact" };
 
-export default function Header({ phone, email }: { phone: string; email: string }) {
+export default function Header({ phone, email, services }: { phone: string; email: string; services: { slug: string; title: string; short: string; icon: string }[] }) {
   const pathname = usePathname();
   const { t } = useLang();
   const [scrolled, setScrolled] = useState(false);
@@ -55,7 +54,7 @@ export default function Header({ phone, email }: { phone: string; email: string 
                     {l.label} <ChevronDown size={14} />
                   </Link>
                   <div className={`ddp ${dd ? "o" : ""}`} role="menu">
-                    {SERVICES.map((s) => (
+                    {services.map((s) => (
                       <Link key={s.slug} href={`/services#${s.slug}`} role="menuitem" onClick={() => setDd(false)} onBlur={(e) => !e.currentTarget.parentElement?.contains(e.relatedTarget as Node) && setDd(false)}>
                         <ServiceIcon name={s.icon} size={18} /> <span><b>{s.title}</b><small>{s.short}</small></span>
                       </Link>

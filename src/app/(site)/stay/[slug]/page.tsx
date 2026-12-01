@@ -41,7 +41,7 @@ export default async function LandingPage({ params }: { params: { slug: string }
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([faqLd, crumbs]) }} />
-      <PageHero eyebrow={l.eyebrow} title={l.h1} image={IMAGES.exterior.src} alt={IMAGES.exterior.alt} />
+      <PageHero slot="pageStays" eyebrow={l.eyebrow} title={l.h1} image={IMAGES.exterior.src} alt={IMAGES.exterior.alt} />
       <section className="band" style={{ paddingBottom: 30 }}>
         <div className="wrap ab" style={{ alignItems: "start" }}>
           <div className="abt rv">

@@ -6,9 +6,9 @@ import Arrow from "../ui/Arrow";
 import { Tick } from "../home/BookingWidget";
 import { buildWhatsAppUrl, todayISO } from "@/lib/whatsapp";
 import { useAccount, saveDraft, takeDraft } from "../account/AccountProvider";
-import { SERVICES } from "@/config/services";
+type Svc = { slug: string; title: string; dateLabel: string; peopleLabel: string };
 
-const empty = { service: SERVICES[0].slug, fullName: "", email: "", phone: "", checkIn: "", guests: 2, message: "", company: "" };
+const empty = { service: "", fullName: "", email: "", phone: "", checkIn: "", guests: 2, message: "", company: "" };
 type F = typeof empty;
 type K = keyof F;
 const DRAFT = "ssr_enquiry_service";
@@ -19,12 +19,12 @@ export const chooseService = (slug: string) => {
   document.getElementById("service-enquiry")?.scrollIntoView({ behavior: "smooth", block: "start" });
 };
 
-export default function ServiceEnquiry({ whatsapp, initial }: { whatsapp: string; initial?: string }) {
+export default function ServiceEnquiry({ whatsapp, initial, services: SERVICES }: { whatsapp: string; initial?: string; services: Svc[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, ready } = useAccount();
   const [today, setToday] = useState("");
-  const [f, setF] = useState<F>({ ...empty, service: initial && SERVICES.some((s) => s.slug === initial) ? initial : empty.service });
+  const [f, setF] = useState<F>({ ...empty, service: initial && SERVICES.some((s) => s.slug === initial) ? initial : SERVICES[0]?.slug || "" });
   const [errors, setErrors] = useState<Partial<Record<K, string>>>({});
   const [state, setState] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [msg, setMsg] = useState("");
@@ -46,7 +46,7 @@ export default function ServiceEnquiry({ whatsapp, initial }: { whatsapp: string
     if (SERVICES.some((s) => s.slug === fromHash)) setF((p) => ({ ...p, service: fromHash }));
     window.addEventListener("ssr:service", pick);
     return () => window.removeEventListener("ssr:service", pick);
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (user) setF((p) => ({ ...p, fullName: p.fullName || user.name, email: p.email || user.email, phone: p.phone || user.phone }));
   }, [user]);

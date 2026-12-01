@@ -4,7 +4,7 @@ import { IMAGES } from "@/config/images";
 export default function LegalPage({ title, updated, sections }: { title: string; updated: string; sections: { h: string; p: string }[] }) {
   return (
     <>
-      <PageHero eyebrow="Policies" title={title} image={IMAGES.landscape.src} alt={IMAGES.landscape.alt} />
+      <PageHero slot="pageLegal" eyebrow="Policies" title={title} image={IMAGES.landscape.src} alt={IMAGES.landscape.alt} />
       <section className="py-20">
         <div className="container-luxe max-w-3xl">
           <p className="mb-4 text-xs uppercase tracking-[0.2em] text-charcoal-500">Last updated: {updated}</p>

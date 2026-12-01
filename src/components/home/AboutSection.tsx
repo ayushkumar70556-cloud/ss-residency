@@ -14,17 +14,17 @@ const Leaf = () => (
   </svg>
 );
 
-export default function AboutSection({ title, text, cta = true }: { title: string; text: string; cta?: boolean }) {
+export default function AboutSection({ title, text, cta = true, main = IMAGES.veranda, second = IMAGES.entrance }: { title: string; text: string; cta?: boolean; main?: { src: string; alt: string }; second?: { src: string; alt: string } }) {
   return (
     <section className="band" id="about" style={{ paddingTop: "clamp(50px,7vw,90px)" }}>
       <div className="wrap ab">
         <div className="abi">
           <div className="ph m1 mask">
-            <Image src={IMAGES.veranda.src} alt={IMAGES.veranda.alt} fill sizes="(min-width:920px) 45vw, 90vw" />
+            <Image src={main.src} alt={main.alt} fill sizes="(min-width:920px) 45vw, 90vw" />
             <span className="rep">Representative image</span>
           </div>
           <div className="ph m2 mask" style={{ transitionDelay: ".3s" }}>
-            <Image src={IMAGES.entrance.src} alt={IMAGES.entrance.alt} fill sizes="25vw" />
+            <Image src={second.src} alt={second.alt} fill sizes="25vw" />
           </div>
           <div className="badge rv" style={{ "--d": 3 } as React.CSSProperties}>
             <Image src="/images/logo-96.webp" alt="" width={40} height={40} />

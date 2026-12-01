@@ -5,8 +5,8 @@ import PageHero from "@/components/ui/PageHero";
 import ServiceEnquiry from "@/components/services/ServiceEnquiry";
 import EnquireBtn from "@/components/services/EnquireBtn";
 import { ServiceIcon } from "@/components/services/ServiceIcon";
-import { PACKAGES } from "@/config/packages";
 import { getSettings } from "@/lib/data";
+import { getPackages, getServices } from "@/lib/content";
 
 export const revalidate = 300;
 export const metadata: Metadata = {
@@ -16,10 +16,10 @@ export const metadata: Metadata = {
 };
 
 export default async function PackagesPage() {
-  const s = await getSettings();
+  const [s, PACKAGES, services] = await Promise.all([getSettings(), getPackages(), getServices()]);
   return (
     <>
-      <PageHero eyebrow="Tour Packages" title="Popular Kerala Tours" image="/images/explore-backwaters.webp" alt="Kerala backwaters with a houseboat" />
+      <PageHero eyebrow="Tour Packages" title="Popular Kerala Tours" image={s.images.pagePackages.src} alt={s.images.pagePackages.alt} />
       <section className="wrap" style={{ paddingBlock: "clamp(50px,7vw,90px) 20px" }}>
         <div style={{ textAlign: "center", marginBottom: 30 }}>
           <span className="eyc">PLANNED FROM YOUR STAY</span>
@@ -58,7 +58,7 @@ export default async function PackagesPage() {
             <span className="eyc">PLAN YOUR TOUR</span>
             <h2 className="h2c">Send a tour enquiry</h2>
           </div>
-          <ServiceEnquiry whatsapp={s.whatsapp} initial="tour-packages" />
+          <ServiceEnquiry whatsapp={s.whatsapp} initial="tour-packages" services={services} />
         </div>
       </section>
     </>

@@ -1,7 +1,13 @@
 import Image from "next/image";
+import { getSettings } from "@/lib/data";
+import type { SlotKey } from "@/config/siteImages";
 
 /** Inner-page hero in the same cinematic language as the home hero. */
-export default function PageHero({ eyebrow, title, image, alt }: { eyebrow: string; title: string; image: string; alt: string }) {
+export default async function PageHero({ eyebrow, title, image, alt, slot }: { eyebrow: string; title: string; image: string; alt: string; slot?: SlotKey }) {
+  if (slot) {
+    const pic = (await getSettings()).images[slot];
+    if (pic?.src) { image = pic.src; alt = pic.alt; }
+  }
   return (
     <section className="hero" style={{ height: "62svh", minHeight: 440 }} aria-label={title}>
       <div id="slides"><div className="slide on"><Image src={image} alt={alt} fill priority sizes="100vw" /></div></div>

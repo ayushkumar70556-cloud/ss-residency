@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BedDouble, CalendarHeart, Compass, Plane, PlayCircle } from "lucide-react";
 import Arrow from "../ui/Arrow";
-import { HERO_SLIDES } from "@/config/images";
+import { HERO_SLIDES as DEFAULT_SLIDES } from "@/config/images";
 
 /** Hero (client mockup): crossfading slides, "Welcome to SS Residency Holiday Homes", 4 pillars, two CTAs. */
-export default function Hero({ video }: { title?: string; subtitle?: string; location?: string; video?: string }) {
+export default function Hero({ video, slides }: { title?: string; subtitle?: string; location?: string; video?: string; slides?: { src: string; alt: string }[] }) {
+  const HERO_SLIDES = slides && slides.length ? slides : DEFAULT_SLIDES;
   const [i, setI] = useState(0);
   const [playVideo, setPlayVideo] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
@@ -19,7 +20,7 @@ export default function Hero({ video }: { title?: string; subtitle?: string; loc
     setI(next);
     clearTimeout(timer.current);
     if (!reduce.current) timer.current = setTimeout(() => show(next + 1), 6500);
-  }, []);
+  }, [HERO_SLIDES.length]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;

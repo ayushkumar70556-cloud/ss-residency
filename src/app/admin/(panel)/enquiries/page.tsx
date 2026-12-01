@@ -6,7 +6,7 @@ import Link from "next/link";
 import { serviceTitle } from "@/config/services";
 import { Card, ErrorBox, Loading, PageTitle, Toast, api, useAdminList } from "@/components/admin/ui";
 
-type E = { _id: string; source: string; fullName?: string; email?: string; phone?: string; checkIn?: string; checkOut?: string; adults?: number; children?: number; guests?: number; accommodation?: string; message?: string; status: string; notes?: string; amount?: number; paymentStatus?: string; paidOnline?: number; service?: string; guestRecord?: string; createdAt: string };
+type E = { _id: string; source: string; fullName?: string; email?: string; phone?: string; checkIn?: string; checkOut?: string; adults?: number; children?: number; guests?: number; accommodation?: string; message?: string; status: string; notes?: string; amount?: number; paymentStatus?: string; paidOnline?: number; service?: string; serviceName?: string; guestRecord?: string; createdAt: string };
 
 /** Simple words for each status (stored value → what the owner sees). */
 const STATUSES: { v: string; label: string; help: string; cls: string }[] = [
@@ -73,7 +73,7 @@ function Inner() {
                     <div className="flex flex-wrap items-center gap-3">
                       <h3 className="font-sans text-xl font-bold text-forest">{e.fullName || "Guest"}</h3>
                       <span className={`rounded-full px-3 py-0.5 text-xs font-semibold ${st.cls}`}>{st.label}</span>
-                      {e.service && <span className="rounded-full bg-gold/25 px-3 py-0.5 text-xs font-bold text-[#6b4a12]">{serviceTitle(e.service)}</span>}
+                      {e.service && <span className="rounded-full bg-gold/25 px-3 py-0.5 text-xs font-bold text-[#6b4a12]">{e.serviceName || serviceTitle(e.service) || e.service}</span>}
                       {e.guestRecord && <Link href={`/admin/guests?q=${encodeURIComponent(e.fullName || "")}`} className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-0.5 text-xs font-semibold text-emerald-800"><IdCard className="h-3.5 w-3.5" /> ID on file</Link>}
                       {e.paymentStatus === "paid" && <span className="rounded-full bg-emerald-600 px-3 py-0.5 text-xs font-semibold text-white">Paid online ₹{(e.paidOnline || 0).toLocaleString("en-IN")}</span>}
                       <span className="text-xs text-charcoal-500">{SOURCE[e.source] || e.source} · received {new Date(e.createdAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</span>

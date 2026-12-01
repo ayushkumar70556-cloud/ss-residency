@@ -14,21 +14,22 @@ import DayEvening from "@/components/home/DayEvening";
 import { Tr } from "@/components/i18n/LangProvider";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { getAccommodations, getGallery, getReviews, getSettings, visibleAmenities } from "@/lib/data";
+import { getPackages, getServices } from "@/lib/content";
 import { DEMO_MODE, SITE } from "@/config/site";
 import { IMAGES } from "@/config/images";
 
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [s, rooms, gallery, reviews] = await Promise.all([getSettings(), getAccommodations(), getGallery(), getReviews()]);
+  const [s, rooms, gallery, reviews, services, packages] = await Promise.all([getSettings(), getAccommodations(), getGallery(), getReviews(), getServices(), getPackages()]);
   const amenities = visibleAmenities(s.amenities);
 
   return (
     <>
-      <Hero subtitle={s.content.heroSubtitle} video={s.heroVideo} />
-      <ServicesStrip />
-      <ExploreAbout title={s.content.aboutTitle} text={s.content.aboutText} />
-      <PopularPackages />
+      <Hero subtitle={s.content.heroSubtitle} video={s.heroVideo} slides={s.images.heroSlides} />
+      <ServicesStrip services={services} />
+      <ExploreAbout title={s.content.aboutTitle} text={s.content.aboutText} image={s.images.homeExplore} />
+      <PopularPackages packages={packages} />
       <AmenityBar />
 
       <section className="band" id="stays" style={{ paddingTop: "clamp(48px,6vw,80px)" }}>
@@ -57,7 +58,7 @@ export default async function HomePage() {
       )}
 
       <div style={{ height: 30 }} />
-      <PlanCTA whatsapp={s.whatsapp} />
+      <PlanCTA whatsapp={s.whatsapp} image={s.images.homeCta} />
     </>
   );
 }

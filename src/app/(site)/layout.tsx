@@ -9,9 +9,10 @@ import Pwa from "@/components/layout/Pwa";
 import { LangProvider } from "@/components/i18n/LangProvider";
 import { AccountProvider } from "@/components/account/AccountProvider";
 import { getAccommodations, getSettings } from "@/lib/data";
+import { getServices } from "@/lib/content";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [s, rooms] = await Promise.all([getSettings(), getAccommodations()]);
+  const [s, rooms, services] = await Promise.all([getSettings(), getAccommodations(), getServices()]);
   const contact = { phone: s.phone, whatsapp: s.whatsapp, email: s.email, addressLine: s.addressLine, social: s.social };
   return (
     <LangProvider>
@@ -22,7 +23,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <Motion />
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[500] focus:bg-gold focus:px-4 focus:py-2">Skip to content</a>
       <OfferBanner offer={s.offer} />
-      <Header phone={s.phone} email={s.email} />
+      <Header phone={s.phone} email={s.email} services={services.map((x) => ({ slug: x.slug, title: x.title, short: x.short, icon: x.icon }))} />
       <main id="main">{children}</main>
       <Footer contact={contact} rooms={rooms.map((r) => ({ name: r.name, slug: r.slug }))} />
       <FloatingActions phone={s.phone} whatsapp={s.whatsapp} />

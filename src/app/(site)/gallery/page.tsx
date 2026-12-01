@@ -12,7 +12,7 @@ export default async function GalleryPage() {
   const anyRep = items.some((i) => i.representative);
   return (
     <>
-      <PageHero eyebrow="Gallery" title="Moments of Calm" image={IMAGES.exterior.src} alt={IMAGES.exterior.alt} />
+      <PageHero slot="pageGallery" eyebrow="Gallery" title="Moments of Calm" image={IMAGES.exterior.src} alt={IMAGES.exterior.alt} />
       <section className="py-20 md:py-28">
         <div className="container-luxe">
           {anyRep && <p className="mx-auto mb-10 max-w-xl text-center text-sm text-charcoal-500">Images marked “Representative image” are illustrative stock photographs and not actual photographs of SS Residency.</p>}

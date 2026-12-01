@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { SERVICE_SLUGS } from "@/config/services";
 
 const today = () => {
   const d = new Date();
@@ -41,7 +40,7 @@ export const contactSchema = stayDates({
 export const serviceSchema = z
   .object({
     source: z.literal("service"),
-    service: z.enum(SERVICE_SLUGS),
+    service: z.string().trim().regex(/^[a-z0-9-]{2,60}$/, "Choose a service"),
     fullName: z.string().trim().min(2, "Please enter your name").max(120),
     email: z.string().trim().email("Enter a valid email"),
     phone,
@@ -97,6 +96,9 @@ export const settingsSchema = z.object({
     .array(z.object({ key: z.string(), label: z.string(), description: z.string(), icon: z.string(), confirmed: z.boolean() }))
     .optional(),
   offer: z.object({ enabled: z.boolean(), text: z.string().max(200), cta: z.string().max(40), link: z.string().max(200) }).optional(),
+  images: z
+    .record(z.union([z.object({ src: z.string().trim().max(500), alt: z.string().trim().max(200) }), z.array(z.object({ src: z.string().trim().max(500), alt: z.string().trim().max(200) })).max(8)]))
+    .optional(),
   heroVideo: z.string().trim().max(500).refine((v) => v === "" || /^(https:\/\/|\/)[^\s]+$/.test(v), "Use an https:// link or a /videos/… path").optional(),
   billing: z
     .object({

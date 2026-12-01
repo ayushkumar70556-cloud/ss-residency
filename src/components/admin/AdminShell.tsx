@@ -4,21 +4,24 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
-  Bell, BedDouble, CalendarCheck, Receipt, ConciergeBell, IdCard, ChevronDown, CreditCard, Globe, Home, Images, LogOut, Mail, MapPin, Menu, Search, Settings, Star, Users, X,
+  Bell, BedDouble, CalendarCheck, Receipt, Sparkles, Map as MapIcon, Image as ImageIcon, ConciergeBell, IdCard, ChevronDown, CreditCard, Globe, Home, Images, LogOut, Mail, MapPin, Menu, Search, Settings, Star, Users, X,
 } from "lucide-react";
 
 type NavItem = { href: string; label: string; Icon: typeof Home; match: (p: string, q: URLSearchParams) => boolean };
-const NAV: NavItem[] = [
+const NAV: (NavItem & { group?: string })[] = [
   { href: "/admin", label: "Dashboard", Icon: Home, match: (p) => p === "/admin" },
-  { href: "/admin/enquiries?type=bookings", label: "Bookings", Icon: CalendarCheck, match: (p, q) => p.startsWith("/admin/enquiries") && (q.get("type") || "bookings") === "bookings" },
+  { group: "Bookings", href: "/admin/enquiries?type=bookings", label: "Bookings", Icon: CalendarCheck, match: (p, q) => p.startsWith("/admin/enquiries") && (q.get("type") || "bookings") === "bookings" },
   { href: "/admin/enquiries?type=services", label: "Service Requests", Icon: ConciergeBell, match: (p, q) => p.startsWith("/admin/enquiries") && q.get("type") === "services" },
-  { href: "/admin/accommodations", label: "Rooms", Icon: BedDouble, match: (p) => p.startsWith("/admin/accommodations") },
   { href: "/admin/guests", label: "Guest Register", Icon: IdCard, match: (p) => p.startsWith("/admin/guests") || p.startsWith("/admin/users") },
-  { href: "/admin/billing", label: "Billing", Icon: Receipt, match: (p) => p.startsWith("/admin/billing") },
-  { href: "/admin/payments", label: "Payments", Icon: CreditCard, match: (p) => p.startsWith("/admin/payments") },
   { href: "/admin/enquiries?type=messages", label: "Messages", Icon: Mail, match: (p, q) => p.startsWith("/admin/enquiries") && q.get("type") === "messages" },
-  { href: "/admin/reviews", label: "Reviews", Icon: Star, match: (p) => p.startsWith("/admin/reviews") },
+  { group: "Money", href: "/admin/billing", label: "Billing", Icon: Receipt, match: (p) => p.startsWith("/admin/billing") },
+  { href: "/admin/payments", label: "Payments", Icon: CreditCard, match: (p) => p.startsWith("/admin/payments") },
+  { group: "Website", href: "/admin/accommodations", label: "Rooms", Icon: BedDouble, match: (p) => p.startsWith("/admin/accommodations") },
+  { href: "/admin/services", label: "Services", Icon: Sparkles, match: (p) => p.startsWith("/admin/services") },
+  { href: "/admin/packages", label: "Tour Packages", Icon: MapIcon, match: (p) => p.startsWith("/admin/packages") },
+  { href: "/admin/site-images", label: "Photos & Video", Icon: ImageIcon, match: (p) => p.startsWith("/admin/site-images") },
   { href: "/admin/gallery", label: "Gallery", Icon: Images, match: (p) => p.startsWith("/admin/gallery") },
+  { href: "/admin/reviews", label: "Reviews", Icon: Star, match: (p) => p.startsWith("/admin/reviews") },
   { href: "/admin/settings", label: "Settings", Icon: Settings, match: (p) => p.startsWith("/admin/settings") },
 ];
 
@@ -55,7 +58,7 @@ function Shell({ children, email, dbReady }: { children: React.ReactNode; email:
 
   const nav = (
     <nav className="relative flex h-full flex-col overflow-hidden bg-[#0E2A20] text-ivory">
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%]">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[34%]">
         <Image src="/images/evening-exterior.webp" alt="" fill sizes="260px" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0E2A20] via-[#0E2A20]/40 to-[#0E2A20]/70" />
       </div>
@@ -64,15 +67,16 @@ function Shell({ children, email, dbReady }: { children: React.ReactNode; email:
         <p className="mt-2 font-serif text-2xl leading-none text-ivory">SS Residency</p>
         <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.3em] text-gold">Holiday Homes</p>
       </Link>
-      <ul className="relative flex-1 space-y-1 overflow-y-auto px-3">
-        {NAV.map(({ href, label, Icon, match }) => {
+      <ul className="relative flex-1 space-y-0.5 overflow-y-auto px-3 pb-2">
+        {NAV.map(({ href, label, Icon, match, group }) => {
           const active = match(path, params);
           return (
             <li key={label}>
+              {group && <p className="px-4 pb-1 pt-3 text-[10px] font-bold uppercase tracking-[0.2em] text-gold/70">{group}</p>}
               <Link
                 href={href}
                 onClick={() => setOpen(false)}
-                className={`flex items-center gap-3 rounded-xl px-4 py-2.5 text-[15px] transition ${
+                className={`flex items-center gap-3 rounded-xl px-4 py-2 text-[14.5px] transition ${
                   active ? "bg-gradient-to-r from-[#E2C27F] to-[#C9A25E] font-semibold text-[#1d2a22] shadow-md" : "text-ivory/85 hover:bg-white/5 hover:text-ivory"
                 }`}
               >
@@ -86,9 +90,8 @@ function Shell({ children, email, dbReady }: { children: React.ReactNode; email:
           <button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-4 py-2.5 text-[15px] text-ivory/85 hover:bg-white/5"><LogOut className="h-[19px] w-[19px]" strokeWidth={1.8} /> Logout</button>
         </li>
       </ul>
-      <div className="relative px-5 pb-5 pt-10">
-        <p className="font-serif text-xl italic leading-tight text-ivory drop-shadow">A Homely Stay<br />in Kerala</p>
-        <p className="mt-2 flex items-center gap-1.5 text-xs text-ivory/85"><MapPin className="h-3.5 w-3.5" /> Kadapra, Thiruvalla, Kerala</p>
+      <div className="relative px-5 pb-4 pt-3">
+        <p className="flex items-center gap-1.5 text-xs text-ivory/85"><MapPin className="h-3.5 w-3.5" /> Kadapra, Thiruvalla, Kerala</p>
         <Link href="/" className="mt-3 flex items-center justify-center gap-2 rounded-full bg-white/15 px-4 py-2 text-sm font-semibold backdrop-blur hover:bg-white/25"><Globe className="h-4 w-4" /> Open Website</Link>
       </div>
     </nav>

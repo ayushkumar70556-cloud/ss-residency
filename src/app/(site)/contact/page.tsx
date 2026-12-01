@@ -10,7 +10,7 @@ export default async function ContactPage() {
   const s = await getSettings();
   return (
     <>
-      <PageHero eyebrow="Contact" title="Let's Plan Your Stay" image={IMAGES.seating.src} alt={IMAGES.seating.alt} />
+      <PageHero slot="pageContact" eyebrow="Contact" title="Let's Plan Your Stay" image={IMAGES.seating.src} alt={IMAGES.seating.alt} />
       <ContactSection s={s} />
     </>
   );

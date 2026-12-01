@@ -17,8 +17,8 @@ export default async function AboutPage() {
   const s = await getSettings();
   return (
     <>
-      <PageHero eyebrow="About Us" title="Hospitality, Kerala Style" image={IMAGES.garden.src} alt={IMAGES.garden.alt} />
-      <AboutSection title={s.content.aboutTitle} text={s.content.aboutText} cta={false} />
+      <PageHero slot="pageAbout" eyebrow="About Us" title="Hospitality, Kerala Style" image={IMAGES.garden.src} alt={IMAGES.garden.alt} />
+      <AboutSection title={s.content.aboutTitle} text={s.content.aboutText} cta={false} main={s.images.aboutMain} second={s.images.aboutSecond} />
       <Pillars />
       <section className="band ctr">
         <div className="wrap rv">

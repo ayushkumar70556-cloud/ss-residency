@@ -23,7 +23,7 @@ export function enquiryText(e: Enq) {
     e.email ? `Email: ${e.email}` : "",
     e.source === "service" ? (e.checkIn ? `Date: ${fmtDate(e.checkIn)}` : "") : `Dates: ${fmtDate(e.checkIn)} → ${fmtDate(e.checkOut)}`,
     `Guests: ${guests}`,
-    e.service ? `Service: ${serviceTitle(String(e.service))}` : "",
+    e.service ? `Service: ${e.serviceName || serviceTitle(String(e.service)) || e.service}` : "",
     e.accommodation ? `Stay: ${e.accommodation}` : "",
     e.message ? `Message: ${String(e.message).slice(0, 300)}` : "",
     `Source: ${e.source}`,

@@ -4,18 +4,17 @@ import Link from "next/link";
 import { useRef } from "react";
 import { ArrowLeft, ArrowRight, BedDouble, CalendarDays, Leaf, ParkingSquare, PlayCircle, UtensilsCrossed, Wifi } from "lucide-react";
 import Arrow from "../ui/Arrow";
-import { SERVICES } from "@/config/services";
-import { PACKAGES } from "@/config/packages";
+import type { PackageView } from "@/lib/content";
 import { ServiceIcon } from "../services/ServiceIcon";
 
-export function ServicesStrip({ overlap = true }: { overlap?: boolean }) {
+export function ServicesStrip({ overlap = true, services }: { overlap?: boolean; services: { slug: string; title: string; icon: string }[] }) {
   return (
     <section className="svs" aria-labelledby="svs-h" style={overlap ? undefined : { marginTop: 0, paddingTop: "clamp(36px,5vw,60px)" }}>
       <div className="wrap">
         <div className="bar rv">
           <div className="head"><span className="eyc">OUR SERVICES</span><h2 id="svs-h">Complete Holiday &amp; Travel Solutions</h2></div>
           <div className="svg8">
-            {SERVICES.map((s) => (
+            {services.map((s) => (
               <Link key={s.slug} href={`/services#${s.slug}`} className="svc"><ServiceIcon name={s.icon} size={34} strokeWidth={1.5} />{s.title}</Link>
             ))}
           </div>
@@ -33,11 +32,11 @@ const Palm = () => (
   </svg>
 );
 
-export function ExploreAbout({ text }: { title?: string; text: string }) {
+export function ExploreAbout({ text, image }: { title?: string; text: string; image: { src: string; alt: string } }) {
   return (
     <section className="wrap exab" aria-label="Explore Kerala and about us">
       <Link href="/explore-kerala" className="excard rv">
-        <Image src="/images/explore-backwaters.webp" alt="Kerala backwaters with a houseboat" fill sizes="(min-width:900px) 55vw, 100vw" style={{ objectFit: "cover" }} />
+        <Image src={image.src} alt={image.alt} fill sizes="(min-width:900px) 55vw, 100vw" style={{ objectFit: "cover" }} />
         <span className="play" aria-hidden><PlayCircle size={26} /></span>
         <span className="t"><h3>Explore Kerala</h3><p>Backwaters · Hills · Beaches · Culture</p></span>
         <span className="rep" style={{ zIndex: 3, left: "auto", right: 14, top: 14, bottom: "auto" }}>Representative image</span>
@@ -53,7 +52,7 @@ export function ExploreAbout({ text }: { title?: string; text: string }) {
   );
 }
 
-export function PopularPackages() {
+export function PopularPackages({ packages }: { packages: PackageView[] }) {
   const row = useRef<HTMLDivElement>(null);
   const move = (dir: number) => { const el = row.current; if (el) el.scrollBy({ left: dir * (el.clientWidth / 2), behavior: "smooth" }); };
   return (
@@ -62,7 +61,7 @@ export function PopularPackages() {
       <div className="pkrow">
         <button className="pkarr l" onClick={() => move(-1)} aria-label="Previous packages"><ArrowLeft size={20} /></button>
         <div className="pkscroll" ref={row}>
-          {PACKAGES.map((p) => (
+          {packages.map((p) => (
             p.baked && p.image ? (
               <Link key={p.slug} href={`/tour-packages#${p.slug}`} className="pk baked" aria-label={`${p.title}, ${p.duration}`}>
                 <Image src={p.image} alt={`${p.title} — ${p.duration}`} fill sizes="(min-width:1000px) 25vw, 78vw" style={{ objectFit: "cover" }} />
@@ -103,12 +102,12 @@ export function AmenityBar() {
   );
 }
 
-export function PlanCTA({ whatsapp }: { whatsapp: string }) {
+export function PlanCTA({ whatsapp, image }: { whatsapp: string; image: { src: string; alt: string } }) {
   const text = encodeURIComponent("Hello SS Residency, I would like to plan a Kerala trip / stay. Please share the details.");
   return (
     <div className="wrap">
       <section className="ctab rv" aria-label="Plan your Kerala experience">
-        <div className="bg"><Image src="/images/hero-3.webp" alt="" fill sizes="100vw" style={{ objectFit: "cover" }} /></div>
+        <div className="bg"><Image src={image.src} alt="" fill sizes="100vw" style={{ objectFit: "cover" }} /></div>
         <div className="in">
           <div><h2>Plan Your Kerala Experience With Us!</h2><p>Stay, Travel, Celebrate and Explore — All at One Place.</p></div>
           <a className="btn gold" href={`https://wa.me/${whatsapp}?text=${text}`} target="_blank" rel="noopener noreferrer">

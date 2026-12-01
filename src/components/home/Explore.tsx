@@ -8,13 +8,13 @@ import { Split, Tr } from "../i18n/LangProvider";
 
 const ICONS: Record<string, LucideIcon> = { Sailboat, Landmark, Drama, Leaf, Sprout };
 
-export default function Explore({ full = false, heading = true }: { full?: boolean; heading?: boolean }) {
+export default function Explore({ full = false, heading = true, image = IMAGES.backwaters }: { full?: boolean; heading?: boolean; image?: { src: string; alt: string } }) {
   const items = full ? EXPLORE : EXPLORE.slice(0, 4);
   return (
     <section id="explore" aria-label="Explore Kerala">
       {heading && (
         <div className="exb">
-          <div className="pxw" data-par=".14"><Image src={IMAGES.backwaters.src} alt={IMAGES.backwaters.alt} fill sizes="100vw" style={{ objectFit: "cover" }} /></div>
+          <div className="pxw" data-par=".14"><Image src={image.src} alt={image.alt} fill sizes="100vw" style={{ objectFit: "cover" }} /></div>
           <div className="wrap">
             <div className="rv">
               <div className="eye"><Tr k="exEye">EXPLORE KERALA</Tr></div>

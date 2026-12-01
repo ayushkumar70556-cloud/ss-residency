@@ -1,4 +1,5 @@
 import "server-only";
+import { mergeSiteImages } from "@/config/siteImages";
 import { connectDB, hasDb } from "./db";
 import { AccommodationModel, GalleryImage, ReviewModel, Setting } from "./models";
 import {
@@ -52,6 +53,7 @@ export async function getSettings() {
     mapEmbedUrl: SITE.mapEmbedUrl, social: SITE.social, amenities: DEFAULT_AMENITIES as Amenity[], content: DEFAULT_CONTENT, offer: DEFAULT_OFFER as typeof DEFAULT_OFFER,
     payment: { enabled: true, advancePercent: 100, upiId: "", upiName: "SS Residency" },
     heroVideo: "",
+    images: mergeSiteImages(null),
     billing: {
       businessName: SITE.name, address: "Kadapra, Thiruvalla, Pathanamthitta, Kerala", phone: SITE.phone, email: SITE.email, gstin: "", stateCode: "32",
       invoicePrefix: "INV", quotePrefix: "QT", defaultTax: 0, sac: "996311",
@@ -70,6 +72,7 @@ export async function getSettings() {
     payment: { ...base.payment, ...(s?.payment || {}) },
     billing: { ...base.billing, ...Object.fromEntries(Object.entries(s?.billing || {}).filter(([, v]) => v !== undefined && v !== null)) },
     heroVideo: s?.heroVideo || "",
+    images: mergeSiteImages(s?.images as Record<string, unknown> | undefined),
   } as typeof base;
   if (!merged.amenities?.length) merged.amenities = base.amenities;
   return merged;

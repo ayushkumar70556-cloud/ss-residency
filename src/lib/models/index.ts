@@ -27,6 +27,7 @@ const EnquirySchema = new Schema(
   {
     source: { type: String, enum: ["booking-widget", "contact-form", "room-page", "service"], required: true },
     service: { type: String, default: "", index: true },
+    serviceName: { type: String, default: "" },
     guestRecord: { type: Schema.Types.ObjectId, ref: "GuestRecord" },
     user: { type: Schema.Types.ObjectId, ref: "User", index: true },
     fullName: { type: String, trim: true, maxlength: 120 },
@@ -109,6 +110,7 @@ const SettingSchema = new Schema(
     offer: { enabled: Boolean, text: String, cta: String, link: String },
     payment: { enabled: Boolean, advancePercent: Number, upiId: String, upiName: String },
     heroVideo: String,
+    images: { type: Schema.Types.Mixed, default: {} },
     billing: {
       businessName: String, address: String, phone: String, email: String, gstin: String, stateCode: String,
       invoicePrefix: String, quotePrefix: String, defaultTax: Number, sac: String,
@@ -188,6 +190,41 @@ const BillingDocSchema = new Schema(
 );
 const CounterSchema = new Schema({ key: { type: String, unique: true }, seq: { type: Number, default: 0 } });
 
+/* ---------------- Holiday services & tour packages (editable from admin) ---------------- */
+const ImgSchema = new Schema({ src: { type: String, required: true }, alt: { type: String, default: "" } }, { _id: false });
+const ServiceItemSchema = new Schema(
+  {
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    title: { type: String, required: true, maxlength: 80 },
+    short: { type: String, maxlength: 200, default: "" },
+    description: { type: String, maxlength: 1500, default: "" },
+    includes: { type: [String], default: [] },
+    icon: { type: String, default: "Sparkles" },
+    image: { type: ImgSchema },
+    dateLabel: { type: String, default: "Preferred date" },
+    peopleLabel: { type: String, default: "People" },
+    published: { type: Boolean, default: true },
+    order: { type: Number, default: 0 },
+  },
+  { timestamps: true }
+);
+const PackageItemSchema = new Schema(
+  {
+    slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    title: { type: String, required: true, maxlength: 80 },
+    duration: { type: String, maxlength: 40, default: "" },
+    region: { type: String, maxlength: 80, default: "" },
+    image: { type: ImgSchema },
+    baked: { type: Boolean, default: false },
+    icon: { type: String, default: "Map" },
+    tone: { type: String, default: "linear-gradient(160deg,#9fcf7a 0%,#4f8f3a 45%,#1d4a2a 100%)" },
+    highlights: { type: [String], default: [] },
+    published: { type: Boolean, default: true },
+    order: { type: Number, default: 0 },
+  },
+  { timestamps: true }
+);
+
 /* ---------------- Uploaded videos (stored in ~2.5 MB pieces so they fit Vercel's request/response limits) ---------------- */
 const VideoFileSchema = new Schema({ name: String, type: { type: String, required: true }, size: { type: Number, required: true }, chunkSize: { type: Number, required: true }, chunks: { type: Number, required: true }, complete: { type: Boolean, default: false } }, { timestamps: true });
 const VideoChunkSchema = new Schema({ file: { type: Schema.Types.ObjectId, ref: "VideoFile", index: true, required: true }, n: { type: Number, required: true }, data: { type: Buffer, required: true } });
@@ -210,6 +247,8 @@ export const IdPhoto = m<mongoose.InferSchemaType<typeof IdPhotoSchema>>("IdPhot
 export const GuestRecord = m<mongoose.InferSchemaType<typeof GuestRecordSchema>>("GuestRecord", GuestRecordSchema);
 export const BillingDoc = m<mongoose.InferSchemaType<typeof BillingDocSchema>>("BillingDoc", BillingDocSchema);
 export const Counter = m<mongoose.InferSchemaType<typeof CounterSchema>>("Counter", CounterSchema);
+export const ServiceItem = m<mongoose.InferSchemaType<typeof ServiceItemSchema>>("ServiceItem", ServiceItemSchema);
+export const PackageItem = m<mongoose.InferSchemaType<typeof PackageItemSchema>>("PackageItem", PackageItemSchema);
 export const VideoFile = m<mongoose.InferSchemaType<typeof VideoFileSchema>>("VideoFile", VideoFileSchema);
 export const VideoChunk = m<mongoose.InferSchemaType<typeof VideoChunkSchema>>("VideoChunk", VideoChunkSchema);
 export const Media = m<mongoose.InferSchemaType<typeof MediaSchema>>("Media", MediaSchema);

@@ -7,8 +7,8 @@ import ServiceEnquiry from "@/components/services/ServiceEnquiry";
 import EnquireBtn from "@/components/services/EnquireBtn";
 import { ServiceIcon } from "@/components/services/ServiceIcon";
 import { ServicesStrip } from "@/components/home/HomeV2";
-import { SERVICES } from "@/config/services";
 import { getSettings } from "@/lib/data";
+import { getServices } from "@/lib/content";
 
 export const revalidate = 300;
 export const metadata: Metadata = {
@@ -18,16 +18,16 @@ export const metadata: Metadata = {
 };
 
 export default async function ServicesPage() {
-  const s = await getSettings();
+  const [s, SERVICES] = await Promise.all([getSettings(), getServices()]);
   return (
     <>
-      <PageHero eyebrow="Our Services" title="Stay, Travel, Celebrate & Explore" image="/images/hero-3.webp" alt="Kerala backwaters at sunset" />
-      <ServicesStrip overlap={false} />
+      <PageHero eyebrow="Our Services" title="Stay, Travel, Celebrate & Explore" image={s.images.pageServices.src} alt={s.images.pageServices.alt} />
+      <ServicesStrip overlap={false} services={SERVICES} />
       <section className="wrap" style={{ paddingBottom: 30 }}>
         {SERVICES.map((sv, i) => (
           <article key={sv.slug} id={sv.slug} className="svrow">
             <div className="svimg rv">
-              <Image src={sv.image} alt={sv.title} fill sizes="(min-width:900px) 45vw, 100vw" style={{ objectFit: "cover" }} />
+              <Image src={sv.image.src} alt={sv.image.alt} fill sizes="(min-width:900px) 45vw, 100vw" style={{ objectFit: "cover" }} />
               <span className="rep" style={{ left: "auto", right: 12, top: 12, bottom: "auto" }}>Representative image</span>
             </div>
             <div className="svtx rv" style={{ "--d": 1 } as React.CSSProperties}>
@@ -52,7 +52,7 @@ export default async function ServicesPage() {
             <h2 className="h2c">Tell us what you need</h2>
             <p className="lede" style={{ margin: "10px auto 0" }}>Choose a service and share a few details. Our hosts will call or WhatsApp you with the plan and charges.</p>
           </div>
-          <ServiceEnquiry whatsapp={s.whatsapp} />
+          <ServiceEnquiry whatsapp={s.whatsapp} services={SERVICES} />
         </div>
       </section>
     </>

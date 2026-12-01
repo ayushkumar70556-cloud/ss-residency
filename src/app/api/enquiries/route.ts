@@ -6,6 +6,7 @@ import { rateLimit, clientIp } from "@/lib/rate-limit";
 import { notifyNewEnquiry } from "@/lib/notify";
 import { getUserSession } from "@/lib/userAuth";
 import { User, GuestRecord } from "@/lib/models";
+import { getServices } from "@/lib/content";
 import { isValidObjectId } from "mongoose";
 
 /** Public endpoint: stores a booking/contact ENQUIRY (never a confirmed reservation). */
@@ -48,6 +49,13 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     return NextResponse.json({ error: "Please check the form", issues: parsed.error.flatten().fieldErrors }, { status: 422 });
   }
+  // Service requests must name a service that exists on the site
+  let serviceName = "";
+  if (parsed.data.source === "service") {
+    const svc = (await getServices()).find((x) => x.slug === (parsed.data as { service: string }).service);
+    if (!svc) return NextResponse.json({ error: "Please choose a service from the list" }, { status: 422 });
+    serviceName = svc.title;
+  }
   // Room bookings need the guest's ID proof on file (uploaded just before, from the booking form)
   const isRoom = parsed.data.source === "booking-widget" || parsed.data.source === "room-page";
   let guestRecordId: string | undefined;
@@ -66,14 +74,14 @@ export async function POST(req: Request) {
   }
   // Owner alert (WhatsApp / webhook) — runs even without a database; never blocks the response for long.
   const record = { ...parsed.data, ...(profile ? { fullName: (parsed.data as { fullName?: string }).fullName || profile.name, email: (parsed.data as { email?: string }).email || profile.email, phone: (parsed.data as { phone?: string }).phone || profile.phone } : {}), user: guest.sub };
-  await notifyNewEnquiry(record as Record<string, unknown>).catch(() => {});
+  await notifyNewEnquiry({ ...(record as Record<string, unknown>), serviceName }).catch(() => {});
   if (!hasDb) {
     // No database configured: the client also offers the WhatsApp hand-off.
     return NextResponse.json({ ok: true, stored: false });
   }
   try {
     await connectDB();
-    const doc = await Enquiry.create({ ...record, ...(guestRecordId ? { guestRecord: guestRecordId } : {}) });
+    const doc = await Enquiry.create({ ...record, ...(serviceName ? { serviceName } : {}), ...(guestRecordId ? { guestRecord: guestRecordId } : {}) });
     if (guestRecordId) {
       const d = parsed.data as { checkIn?: Date; checkOut?: Date; accommodation?: string; adults?: number; children?: number; guests?: number };
       await GuestRecord.updateOne({ _id: guestRecordId, enquiry: null }, { enquiry: doc._id, checkIn: d.checkIn, checkOut: d.checkOut, room: d.accommodation || "", adults: d.adults ?? d.guests ?? 0, children: d.children ?? 0 }).catch(() => {});
