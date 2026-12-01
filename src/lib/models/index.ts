@@ -188,6 +188,11 @@ const BillingDocSchema = new Schema(
 );
 const CounterSchema = new Schema({ key: { type: String, unique: true }, seq: { type: Number, default: 0 } });
 
+/* ---------------- Uploaded videos (stored in ~2.5 MB pieces so they fit Vercel's request/response limits) ---------------- */
+const VideoFileSchema = new Schema({ name: String, type: { type: String, required: true }, size: { type: Number, required: true }, chunkSize: { type: Number, required: true }, chunks: { type: Number, required: true }, complete: { type: Boolean, default: false } }, { timestamps: true });
+const VideoChunkSchema = new Schema({ file: { type: Schema.Types.ObjectId, ref: "VideoFile", index: true, required: true }, n: { type: Number, required: true }, data: { type: Buffer, required: true } });
+VideoChunkSchema.index({ file: 1, n: 1 }, { unique: true });
+
 /* ---------------- Media (image bytes stored in MongoDB — used on Vercel when Cloudinary isn't configured) ---------------- */
 const MediaSchema = new Schema({ data: { type: Buffer, required: true }, type: { type: String, required: true }, size: Number }, { timestamps: true });
 
@@ -205,5 +210,7 @@ export const IdPhoto = m<mongoose.InferSchemaType<typeof IdPhotoSchema>>("IdPhot
 export const GuestRecord = m<mongoose.InferSchemaType<typeof GuestRecordSchema>>("GuestRecord", GuestRecordSchema);
 export const BillingDoc = m<mongoose.InferSchemaType<typeof BillingDocSchema>>("BillingDoc", BillingDocSchema);
 export const Counter = m<mongoose.InferSchemaType<typeof CounterSchema>>("Counter", CounterSchema);
+export const VideoFile = m<mongoose.InferSchemaType<typeof VideoFileSchema>>("VideoFile", VideoFileSchema);
+export const VideoChunk = m<mongoose.InferSchemaType<typeof VideoChunkSchema>>("VideoChunk", VideoChunkSchema);
 export const Media = m<mongoose.InferSchemaType<typeof MediaSchema>>("Media", MediaSchema);
 export const Setting = m<mongoose.InferSchemaType<typeof SettingSchema>>("Setting", SettingSchema);

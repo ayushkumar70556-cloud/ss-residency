@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Save } from "lucide-react";
 import { Card, ErrorBox, Loading, PageTitle, Toast, api } from "@/components/admin/ui";
 import { ChangePassword } from "@/components/admin/ChangePassword";
+import VideoUpload from "@/components/admin/VideoUpload";
 
 type Amen = { key: string; label: string; description: string; icon: string; confirmed: boolean };
 type Offer = { enabled: boolean; text: string; cta: string; link: string };
@@ -114,8 +115,12 @@ export default function SettingsPage() {
         </Card>
         <Card className="xl:col-span-2">
           <h2 id="video" className="mb-1 scroll-mt-28 text-2xl text-forest">Homepage background video</h2>
-          <p className="mb-4 text-sm text-charcoal-500">An MP4 link (https://…) that plays silently behind the homepage heading. Keep it short (10–30 s) and under ~15 MB. Leave empty to show the photo slideshow.</p>
-          <input className="field" placeholder="https://…/kerala-backwaters.mp4" value={s.heroVideo || ""} onChange={(e) => setS({ ...s, heroVideo: e.target.value.trim() })} />
+          <p className="mb-4 text-sm text-charcoal-500">Plays silently behind the homepage heading. Upload a new one any time to replace it.</p>
+          <VideoUpload current={s.heroVideo || ""} onChange={(url) => { setS({ ...s, heroVideo: url }); setToast({ msg: url ? "Video uploaded — it's now on the homepage" : "Video removed", type: "ok" }); }} />
+          <details className="mt-3 text-sm"><summary className="cursor-pointer text-charcoal-500">Or use a video link instead</summary>
+            <input className="field mt-2" placeholder="https://…/video.mp4" value={s.heroVideo || ""} onChange={(e) => setS({ ...s, heroVideo: e.target.value.trim() })} />
+            <p className="mt-1 text-xs text-charcoal-500">Press “Save” at the top after pasting a link.</p>
+          </details>
         </Card>
         <ChangePassword />
       </div>
