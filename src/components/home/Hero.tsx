@@ -12,6 +12,7 @@ export default function Hero({ video }: { title?: string; subtitle?: string; loc
   const [playVideo, setPlayVideo] = useState(false);
   const [videoReady, setVideoReady] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
+  const cineRef = useRef<HTMLDivElement>(null);
   const reduce = useRef(false);
   const show = useCallback((n: number) => {
     const next = (n + HERO_SLIDES.length) % HERO_SLIDES.length;
@@ -27,6 +28,25 @@ export default function Hero({ video }: { title?: string; subtitle?: string; loc
     return () => { clearTimeout(t); clearTimeout(timer.current); };
   }, [show, video]);
 
+  // gentle camera move with scroll (parallax push-in), skipped for reduced motion
+  useEffect(() => {
+    if (!videoReady || reduce.current) return;
+    let raf = 0;
+    const on = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const el = cineRef.current;
+        if (!el) return;
+        const y = Math.min(window.scrollY, window.innerHeight);
+        el.style.setProperty("--py", `${y * 0.25}px`);
+        el.style.setProperty("--ps", `${1 + y / window.innerHeight / 8}`);
+      });
+    };
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => { window.removeEventListener("scroll", on); cancelAnimationFrame(raf); };
+  }, [videoReady]);
+
   return (
     <section className="hero2" id="home" aria-label="Welcome">
       <div id="slides">
@@ -37,7 +57,15 @@ export default function Hero({ video }: { title?: string; subtitle?: string; loc
         ))}
       </div>
       {playVideo && video && (
-        <video className={`hv ${videoReady ? "on" : ""}`} src={video} autoPlay muted loop playsInline preload="auto" poster={HERO_SLIDES[0].src} onCanPlay={() => setVideoReady(true)} onError={() => setPlayVideo(false)} aria-hidden />
+        <div className={`cine ${videoReady ? "on" : ""}`} ref={cineRef} aria-hidden>
+          <div className="cam">
+            <video className="hv" src={video} autoPlay muted loop playsInline preload="auto" poster={HERO_SLIDES[0].src} onCanPlay={() => setVideoReady(true)} onError={() => setPlayVideo(false)} />
+          </div>
+          <div className="leak" />
+          <div className="vig" />
+          <div className="grain" />
+          <div className="bars"><i /><i /></div>
+        </div>
       )}
       <div className="wrap hc2">
         <div className="eyb fi" style={{ animationDelay: ".7s" }}>WELCOME TO</div>

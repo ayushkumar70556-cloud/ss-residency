@@ -598,3 +598,18 @@ footer.v2 .fb2 a:hover,footer.v2 .ql a:hover{color:#DCC59A}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .hero2 .hv{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease}.hero2 .hv.on{opacity:1}
+/* cinematic hero video: slow camera drift (Ken Burns), scroll push-in, light leak, vignette, film grain, letterbox reveal */
+.hero2 .cine{position:absolute;inset:0;z-index:1;overflow:hidden;opacity:0;transition:opacity 1.6s ease}
+.hero2 .cine.on{opacity:1}
+.hero2 .cine .cam{position:absolute;inset:-6%;transform:translate3d(0,var(--py,0px),0) scale(var(--ps,1));will-change:transform}
+.hero2 .cine .hv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;animation:camdrift 26s ease-in-out infinite alternate;filter:saturate(1.12) contrast(1.05)}
+@keyframes camdrift{0%{transform:scale(1.04) translate3d(-1.2%,.6%,0)}50%{transform:scale(1.12) translate3d(1%,-.8%,0)}100%{transform:scale(1.07) translate3d(1.6%,1%,0)}}
+.hero2 .cine .leak{position:absolute;inset:-20%;background:radial-gradient(40% 35% at 78% 22%,rgba(255,196,110,.28),transparent 70%),radial-gradient(30% 30% at 15% 80%,rgba(255,140,80,.12),transparent 70%);mix-blend-mode:screen;animation:leak 14s ease-in-out infinite alternate}
+@keyframes leak{0%{transform:translate3d(-3%,0,0);opacity:.55}100%{transform:translate3d(4%,2%,0);opacity:1}}
+.hero2 .cine .vig{position:absolute;inset:0;background:radial-gradient(120% 90% at 55% 45%,transparent 45%,rgba(0,0,0,.55) 100%)}
+.hero2 .cine .grain{position:absolute;inset:-50%;opacity:.07;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .9s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-2%)}60%{transform:translate(-2%,-4%)}80%{transform:translate(4%,2%)}100%{transform:translate(0,0)}}
+.hero2 .cine .bars i{position:absolute;left:0;right:0;height:9%;background:#000;z-index:2;transition:transform 2.2s cubic-bezier(.7,0,.2,1) .4s}
+.hero2 .cine .bars i:first-child{top:0;transform:translateY(0)}.hero2 .cine .bars i:last-child{bottom:0;transform:translateY(0)}
+.hero2 .cine.on .bars i:first-child{transform:translateY(-101%)}.hero2 .cine.on .bars i:last-child{transform:translateY(101%)}
+@media(prefers-reduced-motion:reduce){.hero2 .cine .hv,.hero2 .cine .leak,.hero2 .cine .grain{animation:none}}
