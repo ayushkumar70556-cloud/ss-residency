@@ -5,7 +5,7 @@ import { SERVICES } from "@/config/services";
 import { PACKAGES } from "@/config/packages";
 
 export type ServiceView = { slug: string; title: string; short: string; description: string; includes: string[]; icon: string; image: { src: string; alt: string }; dateLabel: string; peopleLabel: string };
-export type PackageView = { slug: string; title: string; duration: string; region: string; image: string | null; baked: boolean; icon: string; tone: string; highlights: string[] };
+export type PackageView = { slug: string; title: string; duration: string; region: string; image: string | null; baked: boolean; icon: string; tone: string; highlights: string[]; price?: number | null; priceNote?: string };
 
 export const defaultServices = (): ServiceView[] => SERVICES.map((s) => ({ ...s, image: { src: s.image, alt: `Representative image: ${s.title}` } }));
 export const defaultPackages = (): PackageView[] => PACKAGES.map((p) => ({ ...p, baked: !!p.baked }));
@@ -34,6 +34,7 @@ export async function getPackages(): Promise<PackageView[]> {
     return rows.map((r) => ({
       slug: r.slug, title: r.title, duration: r.duration || "", region: r.region || "", image: r.image?.src || null, baked: !!r.baked,
       icon: r.icon || "Map", tone: r.tone || "linear-gradient(160deg,#9fcf7a,#1d4a2a)", highlights: r.highlights || [],
+      price: typeof r.price === "number" && r.price > 0 ? r.price : null, priceNote: r.priceNote || "per person",
     }));
   } catch { return defaultPackages(); }
 }

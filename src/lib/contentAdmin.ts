@@ -16,5 +16,7 @@ export const packageInput = z.object({
   image: img.optional().nullable(), baked: z.boolean().default(false), icon: z.string().trim().max(30).default("Map"),
   tone: z.string().trim().max(200).default("linear-gradient(160deg,#9fcf7a 0%,#4f8f3a 45%,#1d4a2a 100%)"),
   highlights: lines.default([]), published: z.boolean().default(true), order: z.coerce.number().int().min(0).max(999).default(0),
+  price: z.preprocess((v) => (v === "" || v === null || v === undefined ? null : Number(String(v).replace(/[^0-9.]/g, ""))), z.number().min(0).max(1000000).nullable()).optional(),
+  priceNote: z.string().trim().max(40).default("per person"),
 });
 export const firstError = (e: z.ZodError) => e.issues[0] ? `${e.issues[0].path.join(".") || "Field"}: ${e.issues[0].message}` : "Please check the details";

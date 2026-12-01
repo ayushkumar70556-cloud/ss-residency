@@ -219,6 +219,8 @@ const PackageItemSchema = new Schema(
     icon: { type: String, default: "Map" },
     tone: { type: String, default: "linear-gradient(160deg,#9fcf7a 0%,#4f8f3a 45%,#1d4a2a 100%)" },
     highlights: { type: [String], default: [] },
+    price: { type: Number, min: 0 },
+    priceNote: { type: String, maxlength: 40, default: "per person" },
     published: { type: Boolean, default: true },
     order: { type: Number, default: 0 },
   },

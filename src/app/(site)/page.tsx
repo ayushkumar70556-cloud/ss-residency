@@ -11,6 +11,7 @@ import Testimonials from "@/components/home/Testimonials";
 import ContactSection from "@/components/home/ContactSection";
 import { ServicesStrip, ExploreAbout, PopularPackages, AmenityBar, PlanCTA, ServiceCards } from "@/components/home/HomeV2";
 import ServiceEnquiry from "@/components/services/ServiceEnquiry";
+import { AppTop, AppBanners, AppServices, AppPackages } from "@/components/home/AppHome";
 import DayEvening from "@/components/home/DayEvening";
 import { Tr } from "@/components/i18n/LangProvider";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -27,12 +28,13 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero subtitle={s.content.heroSubtitle} video={s.heroVideo} slides={s.images.heroSlides} />
-      <ServicesStrip services={services} />
-      <ExploreAbout title={s.content.aboutTitle} text={s.content.aboutText} image={s.images.homeExplore} />
-      <ServiceCards services={services} />
-      <PopularPackages packages={packages} />
+      <AppTop services={services} packages={packages} rooms={rooms.map((r) => ({ name: r.name, slug: r.slug }))} />
+      <AppBanners video={s.heroVideo} poster={s.images.homeBanner1} second={s.images.homeBanner2} whatsapp={s.whatsapp} />
+      <AppServices services={services} />
+      <AppPackages packages={packages} />
       <AmenityBar />
+      <ServiceCards services={services} />
+      <ExploreAbout title={s.content.aboutTitle} text={s.content.aboutText} image={s.images.homeExplore} />
 
       <section className="band" id="stays" style={{ paddingTop: "clamp(48px,6vw,80px)" }}>
         <div className="wrap">

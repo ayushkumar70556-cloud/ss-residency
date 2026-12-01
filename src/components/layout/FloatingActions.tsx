@@ -1,21 +1,24 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { useLang } from "../i18n/LangProvider";
+import { usePathname } from "next/navigation";
+import { Home, Mountain, Sailboat, LayoutGrid, UserRound } from "lucide-react";
+import { useAccount } from "../account/AccountProvider";
 
 const waHref = (n: string) => `https://wa.me/${n}?text=${encodeURIComponent("Hello SS Residency Holiday Homes, I would like to enquire about a stay.")}`;
 
 export default function FloatingActions({ phone, whatsapp }: { phone: string; whatsapp: string }) {
-  const { t } = useLang();
+  const { user, isAdmin } = useAccount();
+  const path = usePathname();
+  const [hash, setHash] = useState("");
+  useEffect(() => { const h = () => setHash(window.location.hash); h(); window.addEventListener("hashchange", h); return () => window.removeEventListener("hashchange", h); }, []);
   const [showTop, setShowTop] = useState(false);
-  const [showBar, setShowBar] = useState(false);
   const ring = useRef<SVGCircleElement>(null);
 
   useEffect(() => {
     const on = () => {
       const y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
       setShowTop(y > 700);
-      setShowBar(y > window.innerHeight * 0.5);
       if (ring.current) ring.current.style.strokeDashoffset = String(138.2 * (1 - (max > 0 ? y / max : 0)));
     };
     on();
@@ -38,10 +41,16 @@ export default function FloatingActions({ phone, whatsapp }: { phone: string; wh
         <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="none" stroke="rgba(18,56,43,.12)" strokeWidth="2" /><circle ref={ring} cx="24" cy="24" r="22" fill="none" stroke="#C5A46D" strokeWidth="2" strokeDasharray="138.2" strokeDashoffset="138.2" /></svg>
         <b>↑</b>
       </button>
-      <nav className={`mbar ${showBar ? "v" : ""}`} aria-label="Quick actions">
-        <a href={`tel:${phone}`}><svg viewBox="0 0 24 24"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2" /></svg>{t("call")}</a>
-        <a href={waHref(whatsapp)} target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 21l2.1-5.2A8.5 8.5 0 1 1 21 11.5Z" /></svg>WhatsApp</a>
-        <Link href="/#booking"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4m-7 8 2 2 4-4" /></svg>{t("bookStay")}</Link>
+      <nav className="tabbar" aria-label="App navigation">
+        {[
+          { href: "/", label: "Home", Icon: Home, on: path === "/" && !["#packages", "#boating", "#services"].includes(hash) },
+          { href: "/#packages", label: "Tours", Icon: Mountain, on: hash === "#packages" },
+          { href: "/#boating", label: "Boating", Icon: Sailboat, on: hash === "#boating" },
+          { href: "/#services", label: "Services", Icon: LayoutGrid, on: hash === "#services" || path.startsWith("/services") },
+          { href: isAdmin ? "/admin" : user ? "/account" : "/login", label: isAdmin ? "Admin" : user ? "Profile" : "Login", Icon: UserRound, on: path.startsWith("/account") || path.startsWith("/login") },
+        ].map(({ href, label, Icon, on }) => (
+          <Link key={label} href={href} className={on ? "on" : ""} onClick={() => href.includes("#") && setHash(href.slice(1))}><Icon size={22} strokeWidth={1.7} /><span>{label}</span></Link>
+        ))}
       </nav>
     </>
   );

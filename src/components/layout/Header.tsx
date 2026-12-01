@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronDown, Mail, Phone } from "lucide-react";
+import { ChevronDown, Mail, MapPin, Phone } from "lucide-react";
 import Logo from "../ui/Logo";
 import ThemeToggle from "./ThemeToggle";
 import { LangSelect, useLang } from "../i18n/LangProvider";
@@ -70,6 +70,7 @@ export default function Header({ phone, email, services }: { phone: string; emai
             )}
           </ul>
           <div className="navr">
+            <a href="/#contact" className="hloc" aria-label="Location: Thiruvalla, Kerala"><MapPin size={18} /> <span>Thiruvalla, Kerala</span></a>
             <div className="hctrl"><LangSelect /><ThemeToggle /></div>
             <a href={`tel:${tel}`} className="hph" aria-label={`Call ${phone}`}><Phone size={15} /> <span>{phone}</span></a>
             <Link href={loginHref} className="lgn" aria-label={loginLabel}>

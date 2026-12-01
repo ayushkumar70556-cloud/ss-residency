@@ -3,6 +3,8 @@ import { IMAGES, HERO_SLIDES } from "./images";
 export type Img = { src: string; alt: string };
 /** Every replaceable picture on the website, with its default and where it appears (shown in admin). */
 export const IMAGE_SLOTS = [
+  { key: "homeBanner1", label: "Homepage — big banner (shown until the video loads, or if there is no video)", def: IMAGES.backwaters },
+  { key: "homeBanner2", label: "Homepage — “Weekend Kerala Escape” banner", def: { src: "/images/banner-weekend.webp", alt: "Representative image: misty tea gardens in Munnar" } },
   { key: "homeExplore", label: "Homepage — “Explore Kerala” card", def: IMAGES.backwaters },
   { key: "homeCta", label: "Homepage — “Plan Your Kerala Experience” band", def: IMAGES.landscape },
   { key: "aboutMain", label: "About section — main photo", def: IMAGES.veranda },
