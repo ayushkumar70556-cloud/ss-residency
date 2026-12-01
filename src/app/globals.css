@@ -737,3 +737,12 @@ header.v2{background:linear-gradient(180deg,#0a3a2e,#0f4a3b)}
 .bn2 b{font-size:clamp(24px,2.4vw,36px)}
 .bn2 .badge{top:auto;bottom:16px;transform:rotate(-6deg)}
 @media(max-width:999px){.bn2 .badge{top:50%;bottom:auto;transform:translateY(-50%) rotate(-6deg)}}
+.obtn{white-space:nowrap}
+@media(max-width:600px){
+  .bn1 .tx{max-width:82%}
+  .bn2{min-height:150px}.bn2 b{font-size:22px}.bn2 small{font-size:13.5px}
+  .bn2 .badge{width:84px;font-size:10.5px;right:10px;gap:2px}.bn2 .badge svg{width:18px;height:18px}
+  .bn2 .tx{max-width:calc(100% - 96px);padding:18px}
+  .appsec .hd h2{font-size:20px;gap:6px;white-space:nowrap}.appsec .hd .pin,.appsec .hd .lf{width:22px;height:22px}
+  .appsec .hd a,.appsec .hd button{font-size:13.5px}
+}
