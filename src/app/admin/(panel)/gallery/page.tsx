@@ -1,4 +1,5 @@
 "use client";
+import { shrink } from "@/components/admin/ImagePicker";
 import { useState } from "react";
 import { Trash2, Upload } from "lucide-react";
 import { Card, ErrorBox, Loading, PageTitle, Toast, api, useAdminList } from "@/components/admin/ui";
@@ -19,7 +20,7 @@ export default function GalleryAdmin() {
     if (!file) return setToast({ msg: "Choose an image", type: "err" });
     setBusy(true);
     const fd = new FormData();
-    fd.append("file", file); fd.append("alt", alt); fd.append("category", category); fd.append("representative", String(rep));
+    fd.append("file", await shrink(file)); fd.append("alt", alt); fd.append("category", category); fd.append("representative", String(rep));
     try {
       const { item } = await api("/api/admin/gallery", "POST", fd);
       setItems((l) => [item, ...l]); setFile(null); setAlt(""); (e.target as HTMLFormElement).reset();

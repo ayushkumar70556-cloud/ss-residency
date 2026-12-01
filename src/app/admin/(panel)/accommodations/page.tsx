@@ -1,4 +1,5 @@
 "use client";
+import { shrink } from "@/components/admin/ImagePicker";
 import { useState } from "react";
 import { Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { Card, ErrorBox, Loading, PageTitle, Toast, api, useAdminList } from "@/components/admin/ui";
@@ -27,7 +28,7 @@ export default function Accommodations() {
     try { await api(`/api/admin/accommodations/${id}`, "DELETE"); reload(); } catch (e) { setToast({ msg: (e as Error).message, type: "err" }); }
   };
   const upload = async (file: File) => {
-    const fd = new FormData(); fd.append("file", file);
+    const fd = new FormData(); fd.append("file", await shrink(file));
     try {
       const { src } = await api("/api/admin/upload", "POST", fd);
       setEdit((r) => r && { ...r, images: [...r.images, { src, alt: `${r.name || "Room"} at SS Residency` }] });
@@ -99,7 +100,7 @@ export default function Accommodations() {
                   ))}
                   <label className="flex h-20 w-24 cursor-pointer flex-col items-center justify-center border border-dashed border-charcoal/30 text-xs text-charcoal-500">
                     <Upload className="h-4 w-4" /> Upload
-                    <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic" multiple className="hidden" onChange={async (e) => { const files = Array.from(e.target.files || []); for (const f of files) await upload(f); e.target.value = ""; }} />
                   </label>
                 </div>
               </div>
