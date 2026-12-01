@@ -79,9 +79,9 @@ export function AppTop({ services, packages, rooms }: { services: Svc[]; package
       <div className="wrap">
         <div className="tiles">
           {[
-            { k: "stays", img: "/images/ui/tile-stay.webp", label: "Holiday Stay" },
-            { k: "packages", img: "/images/ui/tile-tours.webp", label: "Tour Packages (popular)" },
-            { k: "boating", img: "/images/ui/tile-boating.webp", label: "Boating" },
+            { k: "stays", img: "/images/ui/card-stay.webp", label: "Holiday Stay" },
+            { k: "packages", img: "/images/ui/card-tours.webp", label: "Tour Packages (popular)" },
+            { k: "boating", img: "/images/ui/card-boating.webp", label: "Boating" },
           ].map((t, i) => (
             <button key={t.k} type="button" className={`ptile ${tile === i ? "on" : ""}`} onClick={() => { setTile(i); scrollToId(t.k); }} aria-label={t.label}>
               <img src={t.img} alt={t.label} />

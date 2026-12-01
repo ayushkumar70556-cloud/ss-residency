@@ -779,3 +779,5 @@ header.v2 .burger{width:46px;height:46px;border-radius:50%;border:1.5px solid #D
 .offer a::after{content:" →"}
 .offer button{color:#5a615d}
 @media(max-width:640px){.offer{font-size:12px;padding:7px 40px 7px 12px;text-align:left}.offer a{padding:3px 10px;font-size:11.5px}}
+.bn1 h1{font-size:clamp(32px,3.6vw,52px)}
+@media(min-width:1000px){.bn1 .tx{max-width:min(560px,70%)}}
