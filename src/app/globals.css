@@ -732,3 +732,8 @@ footer.v2 .fb2 a:hover,footer.v2 .ql a:hover{color:#DCC59A}
 @media(max-width:1260px){.hloc{border-right:0;padding-right:4px}}
 @media(max-width:520px){.hloc span{display:none}}
 header.v2{background:linear-gradient(180deg,#0a3a2e,#0f4a3b)}
+@media(max-width:1640px){.hloc span{display:none}.hloc{padding:6px;border-right:0}}
+.bn2 .tx{max-width:calc(100% - clamp(110px,12vw,150px))}
+.bn2 b{font-size:clamp(24px,2.4vw,36px)}
+.bn2 .badge{top:auto;bottom:16px;transform:rotate(-6deg)}
+@media(max-width:999px){.bn2 .badge{top:50%;bottom:auto;transform:translateY(-50%) rotate(-6deg)}}
