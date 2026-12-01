@@ -108,6 +108,13 @@ const SettingSchema = new Schema(
     amenities: [{ key: String, label: String, description: String, icon: String, confirmed: Boolean }],
     offer: { enabled: Boolean, text: String, cta: String, link: String },
     payment: { enabled: Boolean, advancePercent: Number, upiId: String, upiName: String },
+    heroVideo: String,
+    billing: {
+      businessName: String, address: String, phone: String, email: String, gstin: String, stateCode: String,
+      invoicePrefix: String, quotePrefix: String, defaultTax: Number, sac: String,
+      bankName: String, accountName: String, accountNumber: String, ifsc: String, upiId: String,
+      terms: String, footer: String,
+    },
     content: {
       heroTitle: String,
       heroSubtitle: String,
@@ -148,6 +155,39 @@ const GuestRecordSchema = new Schema(
 );
 GuestRecordSchema.index({ fullName: "text", phone: "text", email: "text" });
 
+/* ---------------- Billing: quotations & invoices ---------------- */
+const LineSchema = new Schema({ description: { type: String, required: true, maxlength: 300 }, sac: { type: String, maxlength: 20, default: "" }, qty: { type: Number, default: 1, min: 0 }, unit: { type: String, maxlength: 20, default: "" }, rate: { type: Number, default: 0, min: 0 }, taxPercent: { type: Number, default: 0, min: 0, max: 40 } }, { _id: false });
+const PaymentSchema = new Schema({ date: { type: Date, required: true }, amount: { type: Number, required: true, min: 0 }, method: { type: String, maxlength: 30, default: "Cash" }, ref: { type: String, maxlength: 80, default: "" }, note: { type: String, maxlength: 200, default: "" } }, { timestamps: true });
+const BillingDocSchema = new Schema(
+  {
+    kind: { type: String, enum: ["quote", "invoice"], required: true, index: true },
+    number: { type: String, required: true, unique: true },
+    date: { type: Date, required: true, index: true },
+    dueDate: { type: Date },
+    status: { type: String, enum: ["draft", "sent", "accepted", "rejected", "converted", "unpaid", "partial", "paid", "cancelled"], default: "draft", index: true },
+    customer: {
+      name: { type: String, required: true, maxlength: 120 },
+      phone: { type: String, maxlength: 30, default: "" },
+      email: { type: String, maxlength: 160, default: "" },
+      address: { type: String, maxlength: 400, default: "" },
+      gstin: { type: String, maxlength: 20, default: "" },
+    },
+    customerKey: { type: String, index: true }, // phone digits or lower-case name — groups docs for statements
+    items: { type: [LineSchema], default: [] },
+    discount: { type: Number, default: 0, min: 0 },
+    interState: { type: Boolean, default: false },
+    subtotal: Number, taxTotal: Number, total: Number, paid: { type: Number, default: 0 }, balance: Number,
+    payments: { type: [PaymentSchema], default: [] },
+    notes: { type: String, maxlength: 1000, default: "" },
+    terms: { type: String, maxlength: 2000, default: "" },
+    enquiry: { type: Schema.Types.ObjectId, ref: "Enquiry" },
+    fromQuote: { type: Schema.Types.ObjectId, ref: "BillingDoc" },
+    toInvoice: { type: Schema.Types.ObjectId, ref: "BillingDoc" },
+  },
+  { timestamps: true }
+);
+const CounterSchema = new Schema({ key: { type: String, unique: true }, seq: { type: Number, default: 0 } });
+
 /* ---------------- Media (image bytes stored in MongoDB — used on Vercel when Cloudinary isn't configured) ---------------- */
 const MediaSchema = new Schema({ data: { type: Buffer, required: true }, type: { type: String, required: true }, size: Number }, { timestamps: true });
 
@@ -163,5 +203,7 @@ export const GalleryImage = m<mongoose.InferSchemaType<typeof GallerySchema>>("G
 export const ReviewModel = m<mongoose.InferSchemaType<typeof ReviewSchema>>("Review", ReviewSchema);
 export const IdPhoto = m<mongoose.InferSchemaType<typeof IdPhotoSchema>>("IdPhoto", IdPhotoSchema);
 export const GuestRecord = m<mongoose.InferSchemaType<typeof GuestRecordSchema>>("GuestRecord", GuestRecordSchema);
+export const BillingDoc = m<mongoose.InferSchemaType<typeof BillingDocSchema>>("BillingDoc", BillingDocSchema);
+export const Counter = m<mongoose.InferSchemaType<typeof CounterSchema>>("Counter", CounterSchema);
 export const Media = m<mongoose.InferSchemaType<typeof MediaSchema>>("Media", MediaSchema);
 export const Setting = m<mongoose.InferSchemaType<typeof SettingSchema>>("Setting", SettingSchema);

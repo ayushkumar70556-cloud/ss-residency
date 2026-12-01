@@ -97,6 +97,18 @@ export const settingsSchema = z.object({
     .array(z.object({ key: z.string(), label: z.string(), description: z.string(), icon: z.string(), confirmed: z.boolean() }))
     .optional(),
   offer: z.object({ enabled: z.boolean(), text: z.string().max(200), cta: z.string().max(40), link: z.string().max(200) }).optional(),
+  heroVideo: z.string().trim().max(500).refine((v) => v === "" || /^(https:\/\/|\/)[^\s]+$/.test(v), "Use an https:// link or a /videos/… path").optional(),
+  billing: z
+    .object({
+      businessName: z.string().trim().max(120), address: z.string().trim().max(400), phone: z.string().trim().max(40), email: z.string().trim().max(160),
+      gstin: z.string().trim().toUpperCase().max(15).refine((v) => v === "" || /^[0-9]{2}[A-Z0-9]{13}$/.test(v), "GSTIN should be 15 characters"),
+      stateCode: z.string().trim().max(4), invoicePrefix: z.string().trim().max(10), quotePrefix: z.string().trim().max(10),
+      defaultTax: z.coerce.number().min(0).max(40), sac: z.string().trim().max(20),
+      bankName: z.string().trim().max(80), accountName: z.string().trim().max(120), accountNumber: z.string().trim().max(30), ifsc: z.string().trim().toUpperCase().max(15), upiId: z.string().trim().max(80),
+      terms: z.string().max(2000), footer: z.string().max(300),
+    })
+    .partial()
+    .optional(),
   payment: z
     .object({
       enabled: z.boolean(),

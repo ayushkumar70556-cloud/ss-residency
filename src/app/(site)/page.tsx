@@ -25,7 +25,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero subtitle={s.content.heroSubtitle} />
+      <Hero subtitle={s.content.heroSubtitle} video={s.heroVideo} />
       <ServicesStrip />
       <ExploreAbout title={s.content.aboutTitle} text={s.content.aboutText} />
       <PopularPackages />

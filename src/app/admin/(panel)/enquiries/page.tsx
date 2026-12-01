@@ -1,7 +1,7 @@
 "use client";
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { MessageCircle, Phone, Trash2, Mail, X, IdCard } from "lucide-react";
+import { MessageCircle, Phone, Trash2, Mail, X, IdCard, FileText, Receipt } from "lucide-react";
 import Link from "next/link";
 import { serviceTitle } from "@/config/services";
 import { Card, ErrorBox, Loading, PageTitle, Toast, api, useAdminList } from "@/components/admin/ui";
@@ -107,6 +107,12 @@ function Inner() {
                     <label className="text-xs font-semibold text-charcoal-500">My notes (only you see this)
                       <textarea className="field mt-1 rounded-xl py-2 text-sm" rows={2} defaultValue={e.notes} onBlur={(ev) => ev.target.value !== (e.notes || "") && update(e._id, { notes: ev.target.value })} />
                     </label>
+                    {type !== "messages" && (
+                      <div className="grid grid-cols-2 gap-2">
+                        <Link href={`/admin/billing/new?kind=quote&enquiry=${e._id}`} className="flex items-center justify-center gap-1 rounded-xl border border-charcoal/15 bg-white py-2 text-xs font-semibold"><FileText className="h-4 w-4" /> Make quotation</Link>
+                        <Link href={`/admin/billing/new?kind=invoice&enquiry=${e._id}`} className="flex items-center justify-center gap-1 rounded-xl bg-forest py-2 text-xs font-semibold text-ivory"><Receipt className="h-4 w-4" /> Make invoice</Link>
+                      </div>
+                    )}
                     <button onClick={() => remove(e._id)} className="flex items-center justify-center gap-2 rounded-xl py-2 text-xs text-red-700 hover:bg-red-50"><Trash2 className="h-4 w-4" /> Delete</button>
                   </div>
                 </div>

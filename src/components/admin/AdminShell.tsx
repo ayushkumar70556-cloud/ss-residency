@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
-  Bell, BedDouble, CalendarCheck, ConciergeBell, IdCard, ChevronDown, CreditCard, Globe, Home, Images, LogOut, Mail, MapPin, Menu, Search, Settings, Star, Users, X,
+  Bell, BedDouble, CalendarCheck, Receipt, ConciergeBell, IdCard, ChevronDown, CreditCard, Globe, Home, Images, LogOut, Mail, MapPin, Menu, Search, Settings, Star, Users, X,
 } from "lucide-react";
 
 type NavItem = { href: string; label: string; Icon: typeof Home; match: (p: string, q: URLSearchParams) => boolean };
@@ -14,6 +14,7 @@ const NAV: NavItem[] = [
   { href: "/admin/enquiries?type=services", label: "Service Requests", Icon: ConciergeBell, match: (p, q) => p.startsWith("/admin/enquiries") && q.get("type") === "services" },
   { href: "/admin/accommodations", label: "Rooms", Icon: BedDouble, match: (p) => p.startsWith("/admin/accommodations") },
   { href: "/admin/guests", label: "Guest Register", Icon: IdCard, match: (p) => p.startsWith("/admin/guests") || p.startsWith("/admin/users") },
+  { href: "/admin/billing", label: "Billing", Icon: Receipt, match: (p) => p.startsWith("/admin/billing") },
   { href: "/admin/payments", label: "Payments", Icon: CreditCard, match: (p) => p.startsWith("/admin/payments") },
   { href: "/admin/enquiries?type=messages", label: "Messages", Icon: Mail, match: (p, q) => p.startsWith("/admin/enquiries") && q.get("type") === "messages" },
   { href: "/admin/reviews", label: "Reviews", Icon: Star, match: (p) => p.startsWith("/admin/reviews") },

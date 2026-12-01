@@ -20,7 +20,7 @@ export async function PUT(req: Request) {
   await connectDB();
   const set: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(parsed.data)) {
-    if (k === "content" && v) for (const [ck, cv] of Object.entries(v)) set[`content.${ck}`] = cv;
+    if ((k === "content" || k === "billing") && v) for (const [ck, cv] of Object.entries(v)) set[`${k}.${ck}`] = cv;
     else if (v !== undefined) set[k] = v;
   }
   await Setting.findOneAndUpdate({ key: "site" }, { $set: set }, { upsert: true });

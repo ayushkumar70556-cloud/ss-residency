@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, ArrowDownRight, BedDouble, CalendarCheck, CalendarDays, CalendarPlus, CalendarX2, Eye, ImagePlus,
-  IndianRupee, MapPin, MessageCircle, Pencil, Star, Users, Globe, Mail, CheckCircle2, XCircle, Zap, Activity,
+  IndianRupee, MapPin, Receipt, MessageCircle, Pencil, Star, Users, Globe, Mail, CheckCircle2, XCircle, Zap, Activity,
 } from "lucide-react";
 import { ErrorBox, Loading, api } from "@/components/admin/ui";
 
@@ -400,7 +400,7 @@ export default function Dashboard() {
               { href: "/admin/enquiries?type=bookings&status=new", label: "New Requests", Icon: CalendarPlus },
               { href: "/admin/accommodations", label: "Edit Rooms", Icon: BedDouble },
               { href: "/admin/gallery", label: "Upload Photos", Icon: ImagePlus },
-              { href: "/", label: "Open Website", Icon: Globe },
+              { href: "/admin/billing/new?kind=invoice", label: "New Invoice", Icon: Receipt },
             ].map(({ href, label, Icon }) => (
               <Link key={label} href={href} className="flex flex-col items-center justify-center gap-2 rounded-xl border border-[#ece3cf] bg-white p-4 text-center text-sm font-medium shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
                 <Icon className="h-7 w-7 text-[#8a6a2f]" strokeWidth={1.6} />{label}

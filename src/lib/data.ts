@@ -51,6 +51,14 @@ export async function getSettings() {
     phone: SITE.phone, whatsapp: SITE.whatsapp, email: SITE.email, addressLine: SITE.addressLine,
     mapEmbedUrl: SITE.mapEmbedUrl, social: SITE.social, amenities: DEFAULT_AMENITIES as Amenity[], content: DEFAULT_CONTENT, offer: DEFAULT_OFFER as typeof DEFAULT_OFFER,
     payment: { enabled: true, advancePercent: 100, upiId: "", upiName: "SS Residency" },
+    heroVideo: "",
+    billing: {
+      businessName: SITE.name, address: "Kadapra, Thiruvalla, Pathanamthitta, Kerala", phone: SITE.phone, email: SITE.email, gstin: "", stateCode: "32",
+      invoicePrefix: "INV", quotePrefix: "QT", defaultTax: 0, sac: "996311",
+      bankName: "", accountName: "", accountNumber: "", ifsc: "", upiId: "",
+      terms: "Check-in 12:00 PM · Check-out 11:00 AM.\nAdvance paid is adjusted in the final bill.\nCancellation as per our booking policy.",
+      footer: "Thank you for staying with us!",
+    },
   };
   const s = await safe(async () => plain<Partial<typeof base>>(await Setting.findOne({ key: "site" }).lean()) || {}, {});
   const merged = {
@@ -60,6 +68,8 @@ export async function getSettings() {
     social: { ...base.social, ...(s?.social || {}) },
     offer: { ...base.offer, ...(s?.offer || {}) },
     payment: { ...base.payment, ...(s?.payment || {}) },
+    billing: { ...base.billing, ...Object.fromEntries(Object.entries(s?.billing || {}).filter(([, v]) => v !== undefined && v !== null)) },
+    heroVideo: s?.heroVideo || "",
   } as typeof base;
   if (!merged.amenities?.length) merged.amenities = base.amenities;
   return merged;

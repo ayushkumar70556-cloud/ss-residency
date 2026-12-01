@@ -7,7 +7,8 @@ import { ChangePassword } from "@/components/admin/ChangePassword";
 type Amen = { key: string; label: string; description: string; icon: string; confirmed: boolean };
 type Offer = { enabled: boolean; text: string; cta: string; link: string };
 type Pay = { enabled: boolean; advancePercent: number; upiId: string; upiName: string };
-type S = { payment: Pay; offer: Offer; phone: string; whatsapp: string; email: string; addressLine: string; mapEmbedUrl: string; social: { instagram?: string; facebook?: string; youtube?: string }; amenities: Amen[]; content: { heroTitle: string; heroSubtitle: string; aboutTitle: string; aboutText: string } };
+type Bill = { businessName: string; address: string; phone: string; email: string; gstin: string; stateCode: string; invoicePrefix: string; quotePrefix: string; defaultTax: number; sac: string; bankName: string; accountName: string; accountNumber: string; ifsc: string; upiId: string; terms: string; footer: string };
+type S = { billing: Bill; heroVideo: string; payment: Pay; offer: Offer; phone: string; whatsapp: string; email: string; addressLine: string; mapEmbedUrl: string; social: { instagram?: string; facebook?: string; youtube?: string }; amenities: Amen[]; content: { heroTitle: string; heroSubtitle: string; aboutTitle: string; aboutText: string } };
 
 export default function SettingsPage() {
   const [s, setS] = useState<S | null>(null);
@@ -87,6 +88,34 @@ export default function SettingsPage() {
             <div><label className="label">Your UPI ID (optional)</label><input className="field" placeholder="example@okhdfcbank" value={s.payment.upiId} onChange={(e) => setS({ ...s, payment: { ...s.payment, upiId: e.target.value.trim() } })} /></div>
             <div><label className="label">Name shown in UPI app</label><input className="field" value={s.payment.upiName} onChange={(e) => setS({ ...s, payment: { ...s.payment, upiName: e.target.value } })} /></div>
           </div>
+        </Card>
+        <Card className="xl:col-span-2">
+          <h2 id="billing" className="mb-1 scroll-mt-28 text-2xl text-forest">Billing details</h2>
+          <p className="mb-4 text-sm text-charcoal-500">Printed on every quotation, invoice and statement. Ask your accountant which GST rate applies to your rooms and services.</p>
+          <div className="grid gap-4 md:grid-cols-3">
+            {([
+              ["businessName", "Business name"], ["phone", "Phone"], ["email", "Email"],
+              ["gstin", "GSTIN (leave empty if not registered)"], ["sac", "Default SAC code"], ["defaultTax", "Default GST %"],
+              ["invoicePrefix", "Invoice number prefix"], ["quotePrefix", "Quotation number prefix"], ["stateCode", "State code (Kerala = 32)"],
+              ["bankName", "Bank name"], ["accountName", "Account holder name"], ["accountNumber", "Account number"],
+              ["ifsc", "IFSC"], ["upiId", "UPI ID for bills"], ["footer", "Thank-you line"],
+            ] as [keyof Bill, string][]).map(([k, l]) => (
+              <div key={k}><label className="label">{l}</label>
+                {k === "defaultTax" ? (
+                  <select className="field" value={s.billing.defaultTax} onChange={(e) => setS({ ...s, billing: { ...s.billing, defaultTax: Number(e.target.value) } })}>{[0, 5, 12, 18].map((r) => <option key={r} value={r}>{r}%</option>)}</select>
+                ) : (
+                  <input className="field" value={String(s.billing[k] ?? "")} onChange={(e) => setS({ ...s, billing: { ...s.billing, [k]: e.target.value } })} />
+                )}
+              </div>
+            ))}
+            <div className="md:col-span-3"><label className="label">Business address</label><input className="field" value={s.billing.address} onChange={(e) => setS({ ...s, billing: { ...s.billing, address: e.target.value } })} /></div>
+            <div className="md:col-span-3"><label className="label">Default terms &amp; conditions</label><textarea className="field py-2" rows={3} value={s.billing.terms} onChange={(e) => setS({ ...s, billing: { ...s.billing, terms: e.target.value } })} /></div>
+          </div>
+        </Card>
+        <Card className="xl:col-span-2">
+          <h2 id="video" className="mb-1 scroll-mt-28 text-2xl text-forest">Homepage background video</h2>
+          <p className="mb-4 text-sm text-charcoal-500">An MP4 link (https://…) that plays silently behind the homepage heading. Keep it short (10–30 s) and under ~15 MB. Leave empty to show the photo slideshow.</p>
+          <input className="field" placeholder="https://…/kerala-backwaters.mp4" value={s.heroVideo || ""} onChange={(e) => setS({ ...s, heroVideo: e.target.value.trim() })} />
         </Card>
         <ChangePassword />
       </div>
