@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronDown, Mail, MapPin, Phone } from "lucide-react";
+import { BedDouble, ChevronDown, MapPin, Phone } from "lucide-react";
 import Logo from "../ui/Logo";
 import ThemeToggle from "./ThemeToggle";
 import { LangSelect, useLang } from "../i18n/LangProvider";
@@ -77,7 +77,7 @@ export default function Header({ phone, email, services }: { phone: string; emai
               <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 4-6 8-6s8 2 8 6" /></svg>
               <span>{loginLabel}</span>
             </Link>
-            <Link href="/#service-enquiry" className="btn gold navbk"><Mail size={15} /> Enquire Now</Link>
+            <Link href="/#booking" className="btn gold navbk"><BedDouble size={15} /> Book a Stay</Link>
             <button className="burger" onClick={() => setOpen((o) => !o)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mm">
               <i /><i /><i />
             </button>

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Home, Mountain, Sailboat, LayoutGrid, UserRound } from "lucide-react";
+import { Home, BedDouble, CalendarDays, LayoutGrid, UserRound } from "lucide-react";
 import { useAccount } from "../account/AccountProvider";
 
 const waHref = (n: string) => `https://wa.me/${n}?text=${encodeURIComponent("Hello SS Residency Holiday Homes, I would like to enquire about a stay.")}`;
@@ -43,9 +43,9 @@ export default function FloatingActions({ phone, whatsapp }: { phone: string; wh
       </button>
       <nav className="tabbar" aria-label="App navigation">
         {[
-          { href: "/", label: "Home", Icon: Home, on: path === "/" && !["#packages", "#boating", "#services"].includes(hash) },
-          { href: "/#packages", label: "Tours", Icon: Mountain, on: hash === "#packages" },
-          { href: "/#boating", label: "Boating", Icon: Sailboat, on: hash === "#boating" },
+          { href: "/", label: "Home", Icon: Home, on: path === "/" && !["#stays", "#booking", "#services"].includes(hash) },
+          { href: "/#stays", label: "Stays", Icon: BedDouble, on: hash === "#stays" },
+          { href: "/#booking", label: "Book", Icon: CalendarDays, on: hash === "#booking" },
           { href: "/#services", label: "Services", Icon: LayoutGrid, on: hash === "#services" || path.startsWith("/services") },
           { href: isAdmin ? "/admin" : user ? "/account" : "/login", label: isAdmin ? "Admin" : user ? "Profile" : "Login", Icon: UserRound, on: path.startsWith("/account") || path.startsWith("/login") },
         ].map(({ href, label, Icon, on }) => (

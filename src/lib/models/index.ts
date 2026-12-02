@@ -25,7 +25,7 @@ const UserSchema = new Schema(
 export const ENQUIRY_STATUSES = ["new", "contacted", "confirmed", "cancelled", "closed"] as const;
 const EnquirySchema = new Schema(
   {
-    source: { type: String, enum: ["booking-widget", "contact-form", "room-page", "service"], required: true },
+    source: { type: String, enum: ["booking-widget", "contact-form", "room-page", "service", "admin-booking", "admin-service"], required: true },
     service: { type: String, default: "", index: true },
     serviceName: { type: String, default: "" },
     guestRecord: { type: Schema.Types.ObjectId, ref: "GuestRecord" },

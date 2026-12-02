@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BedDouble, CalendarHeart, Compass, Plane, PlayCircle } from "lucide-react";
+import { BedDouble, CalendarDays, Compass, Home, Users } from "lucide-react";
 import Arrow from "../ui/Arrow";
 import { HERO_SLIDES as DEFAULT_SLIDES } from "@/config/images";
 
@@ -72,16 +72,16 @@ export default function Hero({ video, slides }: { title?: string; subtitle?: str
         <div className="eyb fi" style={{ animationDelay: ".7s" }}>WELCOME TO</div>
         <h1 className="fi" style={{ animationDelay: ".85s" }}>SS Residency<em>Holiday Homes</em></h1>
         <div className="rule fi" style={{ animationDelay: "1s" }} />
-        <p className="tag fi" style={{ animationDelay: "1.1s" }}>Your Gateway to Kerala&apos;s Serenity</p>
+        <p className="tag fi" style={{ animationDelay: "1.1s" }}>A peaceful, homely stay in the heart of Kerala</p>
         <div className="chips fi" style={{ animationDelay: "1.25s" }}>
-          <span><BedDouble size={20} /> Stay</span>
-          <span><Plane size={19} /> Travel</span>
-          <span><CalendarHeart size={19} /> Celebrate</span>
-          <span><Compass size={19} /> Explore</span>
+          <span><BedDouble size={20} /> Comfortable Rooms</span>
+          <span><Home size={19} /> Holiday Homes</span>
+          <span><Users size={19} /> Family Stays</span>
+          <span><Compass size={19} /> Explore Kerala</span>
         </div>
         <div className="hb fi" style={{ animationDelay: "1.4s" }}>
-          <Link href="/services" className="btn gold mag">Explore Services <Arrow /></Link>
-          <Link href="/about" className="btn ghost mag"><PlayCircle size={18} /> Our Story</Link>
+          <Link href="/#booking" className="btn gold mag"><CalendarDays size={18} /> Book Your Stay <Arrow /></Link>
+          <Link href="/#stays" className="btn ghost mag"><BedDouble size={18} /> View Rooms</Link>
         </div>
       </div>
       {!videoReady && <div className="dots" role="tablist" aria-label="Choose slide">

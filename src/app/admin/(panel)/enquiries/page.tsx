@@ -5,6 +5,7 @@ import { MessageCircle, Phone, Trash2, Mail, X, IdCard, FileText, Receipt } from
 import Link from "next/link";
 import { serviceTitle } from "@/config/services";
 import { Card, ErrorBox, Loading, PageTitle, Toast, api, useAdminList } from "@/components/admin/ui";
+import AddRequest from "@/components/admin/AddRequest";
 
 type E = { _id: string; source: string; fullName?: string; email?: string; phone?: string; checkIn?: string; checkOut?: string; adults?: number; children?: number; guests?: number; accommodation?: string; message?: string; status: string; notes?: string; amount?: number; paymentStatus?: string; paidOnline?: number; service?: string; serviceName?: string; guestRecord?: string; createdAt: string };
 
@@ -18,7 +19,7 @@ const STATUSES: { v: string; label: string; help: string; cls: string }[] = [
 ];
 const S = Object.fromEntries(STATUSES.map((s) => [s.v, s]));
 const d = (s?: string) => (s ? new Date(s).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "—");
-const SOURCE: Record<string, string> = { "booking-widget": "Booking form", "room-page": "Room page", "contact-form": "Contact form", service: "Services page" };
+const SOURCE: Record<string, string> = { "booking-widget": "Booking form", "room-page": "Room page", "contact-form": "Contact form", service: "Website", "admin-booking": "Added by you", "admin-service": "Added by you" };
 
 function Inner() {
   const params = useSearchParams();
@@ -52,6 +53,7 @@ function Inner() {
       <PageTitle
         title={type === "bookings" ? "Room Bookings" : type === "services" ? "Service Requests" : "Messages"}
         sub={type === "bookings" ? "Guests who asked to book a room. Change the status after you talk to them." : type === "services" ? "Requests for tours, airport pick-up, boating, tickets, visa, functions and wedding stays." : "Questions sent from the Contact page."}
+        action={type !== "messages" ? <AddRequest<E> kind={type === "services" ? "service" : "booking"} onAdded={(item) => { setItems((l) => [item, ...l]); setToast({ msg: "Request added", type: "ok" }); }} /> : undefined}
       />
       <div className="mb-6 flex flex-wrap items-center gap-2">
         {[{ v: "all", label: "All" }, ...STATUSES].map((s) => (
@@ -61,7 +63,7 @@ function Inner() {
       </div>
       <ErrorBox msg={error} />
       {loading ? <Loading /> : items.length === 0 ? (
-        <Card><p className="text-sm text-charcoal-500">{q ? "Nothing found for this search." : type === "bookings" ? "No bookings here yet. New ones from the website will show up automatically." : "No messages yet."}</p></Card>
+        <Card><p className="text-sm text-charcoal-500">{q ? "Nothing found for this search." : type === "bookings" ? "No bookings here yet. New ones from the website will show up automatically — or add one with the button above." : type === "services" ? "No service requests yet. Add one with the button above." : "No messages yet."}</p></Card>
       ) : (
         <div className="space-y-4">
           {items.map((e) => {

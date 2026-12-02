@@ -47,11 +47,11 @@ export const SITE = {
 
 export const NAV_LINKS = [
   { label: "Home", href: "/" },
+  { label: "Stays", href: "/#stays" },
   { label: "About", href: "/#about" },
+  { label: "Gallery", href: "/#gallery" },
   { label: "Services", href: "/#services" },
   { label: "Tour Packages", href: "/#packages" },
-  { label: "Stays", href: "/#stays" },
-  { label: "Gallery", href: "/#gallery" },
   { label: "Contact", href: "/#contact" },
 ];
 

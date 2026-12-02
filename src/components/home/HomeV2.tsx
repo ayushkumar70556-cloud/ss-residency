@@ -8,12 +8,12 @@ import Arrow from "../ui/Arrow";
 import type { PackageView } from "@/lib/content";
 import { ServiceIcon } from "../services/ServiceIcon";
 
-export function ServicesStrip({ overlap = true, services, base = "" }: { overlap?: boolean; services: { slug: string; title: string; icon: string }[]; base?: string }) {
+export function ServicesStrip({ overlap = true, services, base = "", id, eyebrow = "OUR SERVICES", title = "Complete Holiday & Travel Solutions" }: { overlap?: boolean; services: { slug: string; title: string; icon: string }[]; base?: string; id?: string; eyebrow?: string; title?: string }) {
   return (
-    <section className="svs" aria-labelledby="svs-h" style={overlap ? undefined : { marginTop: 0, paddingTop: "clamp(36px,5vw,60px)" }}>
+    <section className="svs" id={id} aria-labelledby="svs-h" style={overlap ? undefined : { marginTop: 0, paddingTop: "clamp(36px,5vw,60px)", scrollMarginTop: 80 }}>
       <div className="wrap">
         <div className="bar rv">
-          <div className="head"><span className="eyc">OUR SERVICES</span><h2 id="svs-h">Complete Holiday &amp; Travel Solutions</h2></div>
+          <div className="head"><span className="eyc">{eyebrow}</span><h2 id="svs-h">{title}</h2></div>
           <div className="svg8">
             {services.map((s) => (
               <Link key={s.slug} href={`${base}#${s.slug}`} className="svc"><ServiceIcon name={s.icon} size={34} strokeWidth={1.5} />{s.title}</Link>
