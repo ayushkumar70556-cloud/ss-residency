@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { isValidObjectId } from "mongoose";
@@ -18,7 +19,7 @@ export async function POST(_: Request, { params }: { params: { id: string } }) {
   f.complete = true;
   await f.save();
   const url = `/api/video/${f._id}`;
-  const prev = await Setting.findOne({ key: "site" }).select("heroVideo").lean();
+  const prev = await Setting.findOne({ key: "site" }).select("heroVideo").lean<Record<string, any>>();
   await Setting.findOneAndUpdate({ key: "site" }, { $set: { heroVideo: url } }, { upsert: true });
   await removeOld(prev?.heroVideo, String(f._id));
   revalidatePath("/", "layout");
@@ -38,7 +39,7 @@ export async function DELETE(_: Request, { params }: { params: { id: string } })
   const { error } = await requireAdmin();
   if (error) return error;
   await connectDB();
-  const cur = await Setting.findOne({ key: "site" }).select("heroVideo").lean();
+  const cur = await Setting.findOne({ key: "site" }).select("heroVideo").lean<Record<string, any>>();
   await Setting.findOneAndUpdate({ key: "site" }, { $set: { heroVideo: "" } });
   if (isValidObjectId(params.id)) await removeOld(cur?.heroVideo, "");
   revalidatePath("/", "layout");

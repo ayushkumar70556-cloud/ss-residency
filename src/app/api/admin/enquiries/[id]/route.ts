@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isValidObjectId } from "mongoose";
@@ -12,9 +13,9 @@ export async function GET(_: Request, { params }: { params: { id: string } }) {
   if (error) return error;
   if (!isValidObjectId(params.id)) return NextResponse.json({ error: "Not found" }, { status: 404 });
   await connectDB();
-  const item = await Enquiry.findById(params.id).lean();
+  const item = await Enquiry.findById(params.id).lean<Record<string, any>>();
   if (!item) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  const guest = item.guestRecord ? await GuestRecord.findById(item.guestRecord).select("fullName address city state pincode phone email").lean() : null;
+  const guest = item.guestRecord ? await GuestRecord.findById(item.guestRecord).select("fullName address city state pincode phone email").lean<Record<string, any>>() : null;
   return NextResponse.json({ item, guest });
 }
 

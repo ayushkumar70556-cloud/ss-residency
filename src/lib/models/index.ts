@@ -235,23 +235,27 @@ VideoChunkSchema.index({ file: 1, n: 1 }, { unique: true });
 /* ---------------- Media (image bytes stored in MongoDB — used on Vercel when Cloudinary isn't configured) ---------------- */
 const MediaSchema = new Schema({ data: { type: Buffer, required: true }, type: { type: String, required: true }, size: Number }, { timestamps: true });
 
-function m<T>(name: string, schema: Schema): Model<T> {
-  return (models[name] as Model<T>) || model<T>(name, schema);
+/* Models are typed loosely on purpose: Mongoose's InferSchemaType on these schemas made `tsc` run out of memory
+   (12 GB+), so type checking could never finish. Field shapes are documented by the schemas above. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AnyModel = Model<any>;
+function m(name: string, schema: Schema): AnyModel {
+  return (models[name] as AnyModel) || model(name, schema);
 }
 
-export const Admin = m<mongoose.InferSchemaType<typeof AdminSchema>>("Admin", AdminSchema);
-export const User = m<mongoose.InferSchemaType<typeof UserSchema>>("User", UserSchema);
-export const Enquiry = m<mongoose.InferSchemaType<typeof EnquirySchema>>("Enquiry", EnquirySchema);
-export const AccommodationModel = m<mongoose.InferSchemaType<typeof AccommodationSchema>>("Accommodation", AccommodationSchema);
-export const GalleryImage = m<mongoose.InferSchemaType<typeof GallerySchema>>("GalleryImage", GallerySchema);
-export const ReviewModel = m<mongoose.InferSchemaType<typeof ReviewSchema>>("Review", ReviewSchema);
-export const IdPhoto = m<mongoose.InferSchemaType<typeof IdPhotoSchema>>("IdPhoto", IdPhotoSchema);
-export const GuestRecord = m<mongoose.InferSchemaType<typeof GuestRecordSchema>>("GuestRecord", GuestRecordSchema);
-export const BillingDoc = m<mongoose.InferSchemaType<typeof BillingDocSchema>>("BillingDoc", BillingDocSchema);
-export const Counter = m<mongoose.InferSchemaType<typeof CounterSchema>>("Counter", CounterSchema);
-export const ServiceItem = m<mongoose.InferSchemaType<typeof ServiceItemSchema>>("ServiceItem", ServiceItemSchema);
-export const PackageItem = m<mongoose.InferSchemaType<typeof PackageItemSchema>>("PackageItem", PackageItemSchema);
-export const VideoFile = m<mongoose.InferSchemaType<typeof VideoFileSchema>>("VideoFile", VideoFileSchema);
-export const VideoChunk = m<mongoose.InferSchemaType<typeof VideoChunkSchema>>("VideoChunk", VideoChunkSchema);
-export const Media = m<mongoose.InferSchemaType<typeof MediaSchema>>("Media", MediaSchema);
-export const Setting = m<mongoose.InferSchemaType<typeof SettingSchema>>("Setting", SettingSchema);
+export const Admin = m("Admin", AdminSchema);
+export const User = m("User", UserSchema);
+export const Enquiry = m("Enquiry", EnquirySchema);
+export const AccommodationModel = m("Accommodation", AccommodationSchema);
+export const GalleryImage = m("GalleryImage", GallerySchema);
+export const ReviewModel = m("Review", ReviewSchema);
+export const IdPhoto = m("IdPhoto", IdPhotoSchema);
+export const GuestRecord = m("GuestRecord", GuestRecordSchema);
+export const BillingDoc = m("BillingDoc", BillingDocSchema);
+export const Counter = m("Counter", CounterSchema);
+export const ServiceItem = m("ServiceItem", ServiceItemSchema);
+export const PackageItem = m("PackageItem", PackageItemSchema);
+export const VideoFile = m("VideoFile", VideoFileSchema);
+export const VideoChunk = m("VideoChunk", VideoChunkSchema);
+export const Media = m("Media", MediaSchema);
+export const Setting = m("Setting", SettingSchema);

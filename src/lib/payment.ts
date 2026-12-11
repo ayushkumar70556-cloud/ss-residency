@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import "server-only";
 import crypto from "crypto";
 import { AccommodationModel } from "./models";
@@ -22,7 +23,7 @@ export async function quoteFor(e: EnqLike) {
   const base = { enabled: pay.enabled !== false, razorpay: razorpayReady(), upi, demo: demoPayments(pay.upiId) };
   if (!e.checkIn || !e.checkOut || !e.accommodation || e.accommodation === "No preference") return { ...base, priced: false as const, reason: "room" as const };
   const nights = Math.round((+new Date(e.checkOut) - +new Date(e.checkIn)) / 86400_000);
-  const room = await AccommodationModel.findOne({ name: e.accommodation }).select("price name").lean();
+  const room = await AccommodationModel.findOne({ name: e.accommodation }).select("price name").lean<Record<string, any>>();
   if (!room?.price || room.price <= 0 || nights < 1) return { ...base, priced: false as const, reason: "price" as const };
   const total = room.price * nights;
   const advancePercent = Math.min(100, Math.max(10, pay.advancePercent || 100));

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { getUserSession } from "@/lib/userAuth";
@@ -14,7 +15,7 @@ export async function GET() {
   if (guest && hasDb) {
     try {
       await connectDB();
-      const u = await User.findById(guest.sub).lean();
+      const u = await User.findById(guest.sub).lean<Record<string, any>>();
       if (u) user = { name: u.name, email: u.email, phone: u.phone };
     } catch {}
   }

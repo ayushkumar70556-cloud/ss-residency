@@ -7,7 +7,8 @@ import Arrow from "../ui/Arrow";
 import { HERO_SLIDES as DEFAULT_SLIDES } from "@/config/images";
 
 /** Hero (client mockup): crossfading slides, "Welcome to SS Residency Holiday Homes", 4 pillars, two CTAs. */
-export default function Hero({ video, slides }: { title?: string; subtitle?: string; location?: string; video?: string; slides?: { src: string; alt: string }[] }) {
+export default function Hero({ video: desktopVideo, videoMobile, slides }: { title?: string; subtitle?: string; location?: string; video?: string; videoMobile?: string; slides?: { src: string; alt: string }[] }) {
+  const [video, setVideo] = useState(desktopVideo);
   const HERO_SLIDES = slides && slides.length ? slides : DEFAULT_SLIDES;
   const [i, setI] = useState(0);
   const [playVideo, setPlayVideo] = useState(false);
@@ -23,11 +24,15 @@ export default function Hero({ video, slides }: { title?: string; subtitle?: str
   }, [HERO_SLIDES.length]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     reduce.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    if (video && !reduce.current && !saveData) setPlayVideo(true);
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    const slow = conn?.saveData || /(^|-)2g$|^3g$/.test(conn?.effectiveType || "");
+    // Phones get the lighter cut when one is set; slow connections and reduced-motion keep the photo slides.
+    const src = window.matchMedia("(max-width: 640px)").matches && videoMobile ? videoMobile : desktopVideo;
+    setVideo(src);
+    if (src && !reduce.current && !slow) setPlayVideo(true);
     const t = setTimeout(() => show(0), 400);
     return () => { clearTimeout(t); clearTimeout(timer.current); };
-  }, [show, video]);
+  }, [show, desktopVideo, videoMobile]);
 
   // gentle camera move with scroll (parallax push-in), skipped for reduced motion
   useEffect(() => {

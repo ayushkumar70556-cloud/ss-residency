@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { isValidObjectId } from "mongoose";
 import { requireAdmin } from "@/lib/auth";
@@ -11,7 +12,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   const n = Number(new URL(req.url).searchParams.get("n"));
   if (!isValidObjectId(params.id) || !Number.isInteger(n) || n < 0) return NextResponse.json({ error: "Bad request" }, { status: 400 });
   await connectDB();
-  const f = await VideoFile.findById(params.id).lean();
+  const f = await VideoFile.findById(params.id).lean<Record<string, any>>();
   if (!f || f.complete || n >= f.chunks) return NextResponse.json({ error: "Upload not found" }, { status: 404 });
   const data = Buffer.from(await req.arrayBuffer());
   const expected = n === f.chunks - 1 ? f.size - n * f.chunkSize : f.chunkSize;

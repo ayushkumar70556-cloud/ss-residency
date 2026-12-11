@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import "server-only";
 import { mergeSiteImages } from "@/config/siteImages";
 import { connectDB, hasDb } from "./db";
@@ -52,7 +53,8 @@ export async function getSettings() {
     phone: SITE.phone, whatsapp: SITE.whatsapp, email: SITE.email, addressLine: SITE.addressLine,
     mapEmbedUrl: SITE.mapEmbedUrl, social: SITE.social, amenities: DEFAULT_AMENITIES as Amenity[], content: DEFAULT_CONTENT, offer: DEFAULT_OFFER as typeof DEFAULT_OFFER,
     payment: { enabled: true, advancePercent: 100, upiId: "", upiName: "SS Residency" },
-    heroVideo: "",
+    heroVideo: process.env.NEXT_PUBLIC_HERO_VIDEO || "",
+    heroVideoMobile: process.env.NEXT_PUBLIC_HERO_VIDEO_MOBILE || "",
     images: mergeSiteImages(null),
     billing: {
       businessName: SITE.name, address: "Kadapra, Thiruvalla, Pathanamthitta, Kerala", phone: SITE.phone, email: SITE.email, gstin: "", stateCode: "32",
@@ -62,7 +64,7 @@ export async function getSettings() {
       footer: "Thank you for staying with us!",
     },
   };
-  const s = await safe(async () => plain<Partial<typeof base>>(await Setting.findOne({ key: "site" }).lean()) || {}, {});
+  const s = await safe(async () => plain<Partial<typeof base>>(await Setting.findOne({ key: "site" }).lean<Record<string, any>>()) || {}, {});
   const merged = {
     ...base,
     ...Object.fromEntries(Object.entries(s || {}).filter(([, v]) => v !== undefined && v !== null && v !== "")),
@@ -71,7 +73,8 @@ export async function getSettings() {
     offer: { ...base.offer, ...(s?.offer || {}) },
     payment: { ...base.payment, ...(s?.payment || {}) },
     billing: { ...base.billing, ...Object.fromEntries(Object.entries(s?.billing || {}).filter(([, v]) => v !== undefined && v !== null)) },
-    heroVideo: s?.heroVideo || "",
+    heroVideo: s?.heroVideo || base.heroVideo,
+    heroVideoMobile: base.heroVideoMobile,
     images: mergeSiteImages(s?.images as Record<string, unknown> | undefined),
   } as typeof base;
   if (!merged.amenities?.length) merged.amenities = base.amenities;

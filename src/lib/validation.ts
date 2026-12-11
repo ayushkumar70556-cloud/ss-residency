@@ -14,8 +14,8 @@ const dateStr = z
 const stayDates = <T extends z.ZodRawShape>(shape: T) =>
   z
     .object({ checkIn: dateStr, checkOut: dateStr, ...shape })
-    .refine((d) => d.checkIn >= today(), { message: "Check-in cannot be in the past", path: ["checkIn"] })
-    .refine((d) => d.checkOut > d.checkIn, { message: "Check-out must be after check-in", path: ["checkOut"] });
+    .refine((d) => (d as unknown as { checkIn: Date }).checkIn >= today(), { message: "Check-in cannot be in the past", path: ["checkIn"] })
+    .refine((d) => { const x = d as unknown as { checkIn: Date; checkOut: Date }; return x.checkOut > x.checkIn; }, { message: "Check-out must be after check-in", path: ["checkOut"] });
 
 const phone = z.string().trim().regex(/^[+\d][\d\s-]{7,18}$/, "Enter a valid phone number");
 

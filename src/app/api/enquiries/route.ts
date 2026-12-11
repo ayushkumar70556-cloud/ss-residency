@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { enquirySchema } from "@/lib/validation";
 import { connectDB, hasDb } from "@/lib/db";
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
   if (hasDb) {
     try {
       await connectDB();
-      const u = await User.findById(guest.sub).lean();
+      const u = await User.findById(guest.sub).lean<Record<string, any>>();
       if (!u) return NextResponse.json({ error: "Please log in again", loginRequired: true }, { status: 401 });
       profile = { name: u.name, email: u.email, phone: u.phone };
     } catch {}
@@ -63,7 +64,7 @@ export async function POST(req: Request) {
     const gr = (body as Record<string, unknown>).guestRecord;
     if (typeof gr !== "string" || !isValidObjectId(gr)) return NextResponse.json({ error: "Please add your ID proof to book a room", idRequired: true }, { status: 422 });
     await connectDB();
-    const rec = await GuestRecord.findOne({ _id: gr, user: guest.sub, idFront: { $ne: null } }).lean();
+    const rec = await GuestRecord.findOne({ _id: gr, user: guest.sub, idFront: { $ne: null } }).lean<Record<string, any>>();
     if (!rec) return NextResponse.json({ error: "Please add your ID proof to book a room", idRequired: true }, { status: 422 });
     if (rec.enquiry) {
       // ID reused for another stay: a fresh register entry for this stay, same ID photos

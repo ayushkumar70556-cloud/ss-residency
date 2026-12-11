@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { quoteFor, razorpayReady, createRazorpayOrder } from "@/lib/payment";
 import { rateLimit, clientIp } from "@/lib/rate-limit";
@@ -19,7 +20,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   e.payOrderId = order.id;
   e.paymentStatus = "pending";
   await e.save();
-  const u = await User.findById(e.user).select("name email phone").lean();
+  const u = await User.findById(e.user).select("name email phone").lean<Record<string, any>>();
   return NextResponse.json({
     keyId: process.env.RAZORPAY_KEY_ID,
     orderId: order.id,

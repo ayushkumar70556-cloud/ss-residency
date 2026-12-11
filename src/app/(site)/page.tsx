@@ -27,7 +27,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero subtitle={s.content.heroSubtitle} video={s.heroVideo} slides={s.images.heroSlides} />
+      <Hero subtitle={s.content.heroSubtitle} video={s.heroVideo} videoMobile={s.heroVideoMobile} slides={s.images.heroSlides} />
       <BookingWidget whatsapp={s.whatsapp} rooms={rooms.map((r) => r.name)} />
 
       <section className="band" id="stays" style={{ paddingTop: "clamp(48px,6vw,80px)", scrollMarginTop: 80 }}>

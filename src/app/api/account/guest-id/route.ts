@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { NextResponse } from "next/server";
 import { connectDB, hasDb } from "@/lib/db";
 import { GuestRecord, User } from "@/lib/models";
@@ -12,7 +13,7 @@ export async function GET() {
   const g = await getUserSession();
   if (!g || !hasDb) return NextResponse.json({ record: null });
   await connectDB();
-  const r = await GuestRecord.findOne({ user: g.sub, idFront: { $ne: null } }).sort({ createdAt: -1 }).select("fullName address city state pincode nationality idType idNumber createdAt").lean();
+  const r = await GuestRecord.findOne({ user: g.sub, idFront: { $ne: null } }).sort({ createdAt: -1 }).select("fullName address city state pincode nationality idType idNumber createdAt").lean<Record<string, any>>();
   return NextResponse.json({ record: r ? { ...r, idLabel: ID_LABEL[r.idType] } : null });
 }
 
@@ -37,7 +38,7 @@ export async function POST(req: Request) {
     if (!idNumber) return NextResponse.json({ error: "Enter the ID number" }, { status: 422 });
     const idFront = await saveIdPhoto(form.get("idFront"), true);
     const idBack = await saveIdPhoto(form.get("idBack"));
-    const u = await User.findById(g.sub).select("phone email").lean();
+    const u = await User.findById(g.sub).select("phone email").lean<Record<string, any>>();
     const rec = await GuestRecord.create({ ...d, idNumber, idFront, idBack, user: g.sub, phone: d.phone || u?.phone || "", email: d.email || u?.email || "", addedBy: "guest" });
     return NextResponse.json({ ok: true, record: { _id: rec._id, idType: rec.idType, idLabel: ID_LABEL[rec.idType], idNumber: rec.idNumber, fullName: rec.fullName } }, { status: 201 });
   } catch (e) {

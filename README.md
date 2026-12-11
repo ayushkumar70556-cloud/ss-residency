@@ -92,6 +92,22 @@ src/
 scripts/               seed.mjs, download-images.mjs
 ```
 
+---
+
+## What changed on 11 Dec 2026
+
+Checked against everything promised to the owner on 2 Dec (stay first, background video, manual service requests, quotations, invoices from quotations, statements, payments with outstanding balance, guest records, content and gallery manager). All of it is in the code; these fixes were made:
+
+- **Type checking works again.** Mongoose's schema type inference made `tsc` run out of memory (even with 12 GB), so the build had type checks switched off. Models are now loosely typed (`src/lib/models/index.ts`), `npm run typecheck` finishes in under a minute with **0 errors**, and `next build` type-checks again (`ignoreBuildErrors: false`). The handful of real type errors this uncovered were fixed.
+- **Homepage video:** a default video can be set with `NEXT_PUBLIC_HERO_VIDEO`, plus a lighter phone cut with `NEXT_PUBLIC_HERO_VIDEO_MOBILE` (see `public/videos/README.md`). Slow connections, data saver and reduced-motion keep the photo slides. The owner can still upload a video from Admin → Settings, which overrides the default.
+
+### Quick test checklist (after `npm run seed`)
+1. `/admin` → Enquiries → **Services** tab → **Add** a phone/WhatsApp request.
+2. Open it → **Make quotation** → save → **Convert to Invoice**.
+3. On the invoice → **Record payment** for part of the total → status turns *partial* and the balance shows.
+4. Billing → **Statement** → pick the guest and a date range → **Print / Save PDF**.
+5. Guests → add a guest with ID; Gallery → upload a photo; Settings → change homepage text.
+
 ## Security
 - Passwords hashed with bcrypt (12 rounds); no credentials in frontend code
 - JWT in an `httpOnly`, `secure`, `sameSite=strict` cookie (8h)
